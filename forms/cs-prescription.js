@@ -9,7 +9,7 @@ var PAD = "                      ";
 
 PrescriptionChart.init({
   id: "cs-prescription",
-  version: "1.2",
+  version: "1.0",
   printPrefix: "CS Prescription",
   instructionRows: 22,
   premedRows: 7,

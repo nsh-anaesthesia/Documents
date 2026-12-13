@@ -72,9 +72,8 @@ The site is served at <https://nsh-anaesthesia.github.io/Documents/>.
   benefits and risks that apply to it. Based on SASA/SASRA Guidelines 2016 and McCombe & Bogod, Anaesthesia 2021.
   The form lists risks briefly by frequency group (Common / Uncommon / Rare / Very rare); full wording and exact
   figures are in the leaflet. Catheters are switched off for now (see `CATHETER_RISK` in the content file).
-  **Draft watermark:** while `DRAFT: true` in the content file, every form and leaflet shows a DRAFT watermark
-  (screen and print); set it to `false`, delete `draft: true` from their entries in `documents.js`, and rerun
-  `tools/build_pdfs.py` once approved.
+  **Draft watermark:** the forms and leaflets are approved (`DRAFT: false` in the content file). Setting it to `true`
+  puts a DRAFT watermark on every form and leaflet (screen and print); rerun `tools/build_pdfs.py` after changing it.
   **v1** (detailed risk table, Catheter option, WCG logo) is kept, still working, in `forms/archive/regional-consent-v1/`.
 - **Patient leaflets** (`leaflets/regional-*.html`, `leaflet.js|css`): phone-first pages opened from the QR code on each
   consent form; they also print on A4. QR codes are SVGs in `assets/img/qr/`, made by `python tools/build_qr.py`
@@ -85,4 +84,13 @@ The site is served at <https://nsh-anaesthesia.github.io/Documents/>.
   (FormKit `td.circle-cell`, drawn as an X; `data-group` makes PSI type, SAC, category, Just Culture, closure and
   harm single-choice). "No of days" fields fill themselves from the dates until typed over. Toolbar *Add statement*
   adds Section B pages (Statement 2, 3, …; count kept in the hidden `statements` field).
+- **NSH anaesthetic chart** — `forms/preop-anaesthetic-chart.html` (Pre-operative Anaesthetic Assessment, 2 × A4) and
+  `forms/anaesthetic-record.html` (Intra-operative Anaesthetic Record, A3 landscape). Each is a self-contained page
+  (own CSS/JS, own toolbar: Print completed, Print blank, Preview blank, JSON export/import, Reset); entries live only
+  in the open tab. The printed footer carries the version: keep it in step with `documents.js`.
+  The record's quick download is the blank **A3 booklet** (`forms/pdf/nsh-anaesthetic-chart-A3-booklet-blank.pdf`):
+  sheet side 1 = pre-op page 2 | page 1, side 2 = the intra-op record blank with no writing lines; print double-sided
+  (flip on short edge) and fold. Rebuild it with `python tools/build_a3_booklet.py` (`pip install pypdf`); its
+  `documents.js` entry has `prebuilt: true` so `build_pdfs.py` leaves it alone.
 - After changing a form that has a quick-download PDF, run `python tools/build_pdfs.py`.
+  Both build scripts accept `CHROMIUM=/path/to/chrome` to use an existing Chromium.

@@ -6,7 +6,7 @@
  */
 PrescriptionChart.init({
   id: "induction-of-labour",
-  version: "1.2",
+  version: "1.0",
   printPrefix: "Induction of Labour",
   instructionRows: 12,
   premedRows: 17,

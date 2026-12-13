@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.2";
+  var VERSION = "1.0";
 
   // ---------- presets (the "PCA drugs" buttons) ----------
   // tick: drugs ticked in the Start column (all others are unticked)

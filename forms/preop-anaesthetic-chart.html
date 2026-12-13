@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSH Pre-operative Anaesthetic Assessment</title>
+<style>
+  :root{
+    --ink:#111; --line:#111; --muted:#555; --rule:#9a9a9a;
+    --accent:#2b6777; --accent-bg:#eaf2f3; --paper:#fff; --field-bg:#fbfbfa;
+    --lh:4.4mm;               /* ruled-line pitch for free-text boxes */
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#d9d9d9;margin:0;padding:24px 0 60px;font-size:10.5px;}
+
+  /* ---------- toolbar (screen only) ---------- */
+  .toolbar{max-width:210mm;margin:0 auto 16px;padding:12px 16px;background:var(--paper);border:1px solid #ccc;border-radius:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .toolbar h1{font-size:15px;margin:0;flex:1 1 100%;}
+  .toolbar p{margin:2px 0 0;font-size:11px;color:var(--muted);flex-basis:100%;}
+  .toolbar button{font-size:12px;padding:7px 12px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:3px;cursor:pointer;}
+  .toolbar button.secondary{background:#fff;color:var(--accent);}
+  .toolbar button.active{background:#b5651d;border-color:#b5651d;color:#fff;}
+  .toolbar .sep{flex:1 1 auto;}
+  .toolbar a.back{font-size:12px;color:var(--accent);text-decoration:none;white-space:nowrap;}
+  .toolbar a.back:hover{text-decoration:underline;}
+  #mode-banner{display:none;max-width:210mm;margin:-8px auto 10px;padding:6px 12px;background:#fff4e5;border:1px solid #e0a35a;color:#7a4510;font-size:12px;border-radius:3px;}
+  body.blank #mode-banner{display:block;}
+
+  /* ---------- sheet ---------- */
+  .sheet{width:210mm;min-height:297mm;margin:0 auto;background:var(--paper);border:1px solid #bbb;padding:5.5mm 7mm 6mm;position:relative;}
+  .head{display:grid;grid-template-columns:1fr 102mm;gap:4mm;align-items:stretch;margin-bottom:1.5mm;}
+  .head .title{display:flex;flex-direction:column;justify-content:center;}
+  .head .org{font-size:10px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;}
+  .head h1{font-size:17px;margin:1mm 0 .5mm;letter-spacing:.02em;}
+  .head h2{font-size:12.5px;margin:0;font-weight:600;}
+  .label-box{border:1px solid var(--line);border-radius:3mm;padding:1.5mm 3mm;display:grid;grid-template-columns:auto 1fr;gap:1mm 2mm;align-items:center;align-content:space-evenly;height:23mm;}
+  .label-box label{font-size:10px;color:var(--muted);white-space:nowrap;}
+  .label-box .dobrow{display:flex;gap:2mm;align-items:center;}
+
+  .band{background:#e9e9e9;border:1px solid var(--line);border-bottom:none;text-align:center;font-weight:600;font-size:11px;letter-spacing:.08em;padding:.6mm 0;}
+  .block{border:1px solid var(--line);margin-bottom:1.3mm;}
+  .cols{display:grid;}
+  .cols > div{padding:.9mm 2mm;}
+  .cols > div + div{border-left:1px solid var(--line);}
+  .rowline{border-top:1px solid var(--line);}
+
+  .f{display:inline-flex;align-items:baseline;gap:1mm;margin:.3mm 2mm .3mm 0;white-space:nowrap;}
+  .f > label, .lbl{color:var(--muted);font-size:10px;}
+  .lbl.b{color:var(--ink);font-weight:600;}
+  .unit{font-size:9.5px;color:var(--muted);}
+  .line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin:.25mm 0;}
+  .line.nowrap{flex-wrap:nowrap;}
+  .grow{flex:1 1 auto;min-width:10mm;}
+  .line > span[style*="width"]{flex-shrink:0;}
+  .grow input{width:100%;}
+
+  input[type=text]{font-family:inherit;font-size:10.5px;border:none;border-bottom:1px solid var(--rule);background:var(--field-bg);padding:0 2px;height:4mm;border-radius:0;-webkit-appearance:none;appearance:none;vertical-align:baseline;}
+  input.xs{width:8.5mm;} input.s{width:13mm;} input.m{width:20mm;} input.l{width:32mm;} input.xl{width:100%;}
+  input.date{width:17mm;}
+  input.auto{background:var(--accent-bg);}
+  input[type=checkbox]{accent-color:var(--accent);margin:0 .8mm 0 0;width:3.1mm;height:3.1mm;vertical-align:-.5mm;}
+  .chk{display:inline-flex;align-items:center;white-space:nowrap;margin-right:2.2mm;font-size:10.5px;}
+
+  textarea.lined{display:block;width:100%;font-family:inherit;font-size:11px;border:none;resize:none;overflow:hidden;padding:0 2px;
+    line-height:var(--lh);background:transparent;position:relative;z-index:0;}
+  /* ruled lines are real borders (not background images) so they always print, whatever the browser's "background graphics" setting */
+  .ltwrap{position:relative;background:var(--field-bg);}
+  .ltwrap .rules{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  .ltwrap .rules div{height:var(--lh);border-bottom:1px solid var(--rule);box-sizing:border-box;}
+  textarea.r2{height:calc(var(--lh)*2);} textarea.r3{height:calc(var(--lh)*3);} textarea.r4{height:calc(var(--lh)*4);}
+  textarea.r5{height:calc(var(--lh)*5);} textarea.r6{height:calc(var(--lh)*6);} textarea.r7{height:calc(var(--lh)*7);} textarea.r8{height:calc(var(--lh)*8);}
+
+  /* circle-to-select options (radio or checkbox under the hood) */
+  .opts{display:inline-flex;gap:.6mm;align-items:center;flex-wrap:wrap;}
+  .opt{display:inline-block;min-width:4.6mm;text-align:center;padding:0 1.1mm;border:1.2px solid transparent;border-radius:3mm;cursor:pointer;user-select:none;font-size:11px;line-height:4mm;}
+  .opt input{display:none;}
+  .opt:hover{background:var(--accent-bg);}
+  .opt.on{border-color:var(--ink);font-weight:700;}
+  .opt.on.autoset{border-style:dashed;}
+  .opts.letters .opt{min-width:4.4mm;padding:0 .4mm;font-weight:600;}
+
+  .labrow{display:grid;grid-template-columns:10mm repeat(5,17mm);align-items:baseline;margin:.25mm 0;}
+  .labrow .lh{display:flex;align-items:baseline;gap:1mm;}
+  .labrow .lc{display:flex;justify-content:flex-end;align-items:baseline;gap:.8mm;padding-right:1.2mm;}
+  .labrow .lc label{color:var(--muted);font-size:10px;min-width:7.5mm;text-align:right;white-space:nowrap;}
+  .labrow .lc input{width:8.5mm;}
+  .labrow .lh input.gastime{width:16mm;font-size:9px;}
+  .f.inv{width:20mm;margin-right:1.5mm;} .f.inv2{margin-right:1mm;}
+  input.gastime{width:15mm;font-size:9.5px;}
+  .banddate{position:relative;}
+  .banddate .bd{position:absolute;left:2mm;top:50%;transform:translateY(-50%);display:inline-flex;gap:1mm;align-items:baseline;letter-spacing:0;font-weight:400;}
+  .banddate .bd{text-align:left;}
+  .banddate .bd .opt{line-height:3.6mm;font-weight:400;}
+  .banddate .bd input{height:3.6mm;background:transparent;}
+  input.date{width:15mm;}
+  .stitle{font-weight:700;font-size:10.5px;margin-right:1.5mm;}
+  .sub{font-size:9px;color:var(--muted);}
+
+  /* info pop-overs */
+  .info{position:relative;display:inline-block;width:3.6mm;height:3.6mm;line-height:3.4mm;margin-left:1mm;border:1px solid var(--accent);border-radius:50%;color:var(--accent);font-size:8.5px;font-weight:700;text-align:center;cursor:help;font-style:normal;vertical-align:middle;}
+  .info .tip{display:none;position:absolute;z-index:20;left:4.5mm;top:-1mm;width:62mm;background:#fff;border:1px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.18);padding:2mm 2.5mm;color:var(--ink);font-weight:400;font-size:10.5px;text-align:left;line-height:1.35;white-space:normal;}
+  .info:hover .tip, .info:focus .tip{display:block;}
+  .tip b{color:var(--accent);display:inline-block;min-width:4mm;}
+
+  .qf{font-size:9px;padding:0 6px;margin-left:1.5mm;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:9px;cursor:pointer;line-height:3.6mm;}
+  .chips{display:flex;flex-wrap:wrap;gap:1mm;margin-top:1mm;}
+  .chip{font-size:9.5px;padding:0 6px;border:1px dashed var(--accent);background:#fff;color:var(--accent);border-radius:9px;cursor:pointer;line-height:3.8mm;}
+
+  .cond{display:none;}
+  .cond.show{display:block;}
+  .line.cond.show{display:flex;}
+  body.blank .cond{display:block;}
+  body.blank .line.cond{display:flex;}
+  .p-only{display:none;}
+  body.blank .p-only{display:inline;}
+  body.blank .e-only{display:none !important;}
+  body.blank input.auto{background:var(--field-bg);}
+
+  .comorb{display:grid;grid-template-columns:1fr 1fr;gap:0 2mm;align-content:space-between;}
+  .comorb .chk{margin:0;line-height:4mm;font-size:10px;}
+  .comorb .grp{grid-column:1 / -1;font-size:9px;color:var(--muted);border-top:1px dotted var(--rule);margin-top:.6mm;padding-top:.3mm;}
+  .exam3{display:grid;grid-template-columns:38% 38% 24%;}
+  .exam3 > div{padding:1mm 2mm;}
+  .exam3 > div + div{border-left:1px solid var(--line);}
+  .exam3 .hd{display:flex;justify-content:center;align-items:center;font-weight:700;font-size:10.5px;margin-bottom:.4mm;}
+  .badge{white-space:nowrap;font-size:9.5px;font-weight:700;color:var(--accent);margin-left:1.5mm;}
+  body.blank .badge{display:none;}
+  .plancol{display:flex;flex-direction:column;}
+  .airwaycol{display:flex;flex-direction:column;justify-content:space-between;}
+  .icuchk .chk{margin-right:1.1mm;font-size:9.8px;}
+  .plancol .icu{padding-bottom:.6mm;flex:1 1 auto;flex-direction:column;}
+  .plancol .icu.show, body.blank .plancol .icu{display:flex;}
+  .plancol .icu .ltwrap{flex:1 1 auto;display:flex;min-height:calc(var(--lh)*3);}
+  .plancol .icu .ltwrap textarea{flex:1 1 auto;height:auto;}
+  body.blank .plancol .icu .ltwrap .rules{display:none;}
+  .sigbox{display:flex;flex-direction:column;justify-content:flex-end;flex:0 0 auto;margin-top:auto;}
+  .sigspace{flex:0 0 auto;height:9mm;border-bottom:1px solid var(--rule);margin-bottom:1mm;}
+  .footer{display:flex;justify-content:space-between;font-size:8.5px;color:var(--muted);margin-top:1mm;}
+  .warn{color:#b5651d;font-size:9.5px;}
+  ::placeholder{color:#b4b4b4;}
+  /* anaesthetic plan (page 1): roomier checkbox rows, left and ICU columns */
+  .planblock > div:first-child > .line:nth-child(-n+4){margin:.8mm 0;}
+  .planblock .icu > .line{margin:.8mm 0;}
+  .planblock > div:first-child{display:flex;flex-direction:column;}
+  .planblock > div:first-child > .line.planhd{margin-top:auto;padding-top:.6mm;}
+  .planblock .sigbox{margin-bottom:0;}
+  .planblock .plancol .icu .ltwrap{min-height:calc(var(--lh)*1.5);}
+
+  /* ---------- back page ---------- */
+  .sheet + .sheet{margin-top:16px;}
+  .sheet.back{height:297mm;display:flex;flex-direction:column;--lh:5mm;}
+  .sheet.back .head{margin-bottom:1.5mm;}
+  .label-box input[readonly]{background:var(--accent-bg);}
+  .finalhd{display:flex;align-items:baseline;flex-wrap:wrap;margin-bottom:.4mm;}
+  .gastbl{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .gastbl th, .gastbl td{border:1px solid var(--rule);padding:0 1mm;height:4.6mm;vertical-align:middle;}
+  .gastbl tr > *:first-child{border-left:none;}
+  .gastbl tr > *:last-child{border-right:none;}
+  .gastbl thead tr:first-child > *{border-top:none;}
+  .gastbl th{text-align:left;font-weight:600;font-size:10px;width:31mm;white-space:nowrap;}
+  .gastbl th .unit{font-weight:400;margin-left:1mm;}
+  .gastbl thead th, .gastbl thead td{background:#f3f3f3;}
+  .gastbl tr.sep > *{border-top:1px solid var(--line);}
+  .gastbl td input[type=text]{width:100%;text-align:center;border-bottom:none;background:transparent;height:4.2mm;font-size:10px;}
+  .gastbl thead td{text-align:center;font-weight:600;}
+  .gastbl .opts{justify-content:center;flex-wrap:nowrap;gap:.2mm;}
+  .gastbl .opt{font-size:9.5px;padding:0 .7mm;line-height:3.6mm;font-weight:400;}
+  .gastbl .opt.on{font-weight:700;}
+  /* back-page top: every row is exactly one ruled-line pitch so both columns sit on the same lines */
+  .backtop{flex:none;height:calc(var(--lh)*30 + 2.3mm);padding:.9mm 2mm;display:flex;flex-direction:column;}
+  .backtop .toprow{display:grid;grid-template-columns:1fr 96mm;gap:0 5mm;flex:none;}
+  .backtop .line, .backtop .finalhd{height:var(--lh);margin:0;align-items:flex-end;flex-wrap:nowrap;overflow:visible;}
+  .backtop .finalhd .qf{margin-bottom:.4mm;}
+  .backtop .opt{line-height:3.6mm;}
+  .backtop textarea[name=clinNotes]{height:calc(var(--lh)*9);}
+  .backtop textarea[name=clinNotes2]{height:calc(var(--lh)*17);}
+  .backtop .icu{display:block;padding:0;}
+  /* conditional rows keep their space so the ruled lines stay aligned */
+  .sheet.back .cond{display:block;} .sheet.back .line.cond{display:flex;}
+  .sheet.back .cond:not(.show){visibility:hidden;}
+  body.blank .sheet.back .cond{visibility:visible;}
+  .backtop .signrow{display:grid;grid-template-columns:1fr 96mm;gap:0 5mm;flex:none;}
+  .backtop .sigspace{height:calc(var(--lh)*2);margin-bottom:0;}
+  .gascomm{padding:1mm 2mm 1mm;border-top:1px solid var(--line);}
+
+  @media print{
+    .sheet{break-after:page;page-break-after:always;}
+    .sheet:last-of-type{break-after:auto;page-break-after:auto;}
+    .sheet + .sheet{margin-top:0;}
+    :focus{outline:none !important;}
+    .sheet.back{height:296mm;}
+    .label-box input[readonly]{background:transparent !important;}
+    @page{size:A4;margin:0;}
+    body{background:#fff;padding:0;}
+    .toolbar, #mode-banner, .e-only, .qf, .chips, .info{display:none !important;}
+    .sheet{border:none;margin:0;width:210mm;min-height:0;height:296mm;overflow:hidden;padding:5.5mm 7mm 5mm;}
+    ::placeholder{color:transparent !important;}
+    input[type=text], textarea.lined, .ltwrap{background-color:transparent !important;}
+    input.auto{background:transparent !important;}
+    .opt:hover{background:none;}
+    .opt.on.autoset{border-style:solid;}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="back" href="../index.html" title="Back to the list of forms">← All forms</a>
+  <h1>NSH Pre-operative Anaesthetic Assessment — electronic &amp; blank-print chart</h1>
+  <button type="button" onclick="window.print()" title="Prints what is filled in on screen">Print completed</button>
+  <button type="button" onclick="printBlank()" title="Prints an empty pen-and-paper chart; your current entries are kept">Print blank chart</button>
+  <button type="button" class="secondary" id="btn-preview" onclick="toggleBlankPreview()">Preview blank</button>
+  <span class="sep"></span>
+  <button type="button" class="secondary" onclick="exportJSON()" title="Download the entries as JSON">Export JSON</button>
+  <button type="button" class="secondary" onclick="document.getElementById('import-file').click()">Import JSON</button>
+  <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importJSON(this)">
+  <button type="button" class="secondary" onclick="resetForm()">Reset for next patient</button>
+  <p>Two A4 pages — print double-sided. Nothing here is saved or sent anywhere — it lives only in this open tab. Export JSON if you need to keep it, and reset before the next patient.
+    Shaded fields (age, BMI, eGFR, STOP-BANG score) are calculated for you and stay editable; dashed circles are calculated suggestions for you to confirm.</p>
+</div>
+<div id="mode-banner">Blank preview — this is how the pen-and-paper chart prints. Your entries are kept and come back when you leave preview.</div>
+
+<form id="chart" autocomplete="off" onsubmit="return false">
+<div class="sheet">
+
+  <!-- ============ HEADER ============ -->
+  <div class="head">
+    <div class="title">
+      <div class="org">Western Cape Government · Health</div>
+      <h1>NEW SOMERSET HOSPITAL</h1>
+      <h2>Pre-operative Anaesthetic Assessment</h2>
+    </div>
+    <div class="label-box">
+      <label>Name:</label><input type="text" name="ptName" class="xl">
+      <label>Folder No.:</label><input type="text" name="folder" class="xl">
+      <label>Date of Birth:</label>
+      <div class="dobrow"><input type="text" name="dob" class="m" placeholder="dd/mm/yyyy" data-calc>
+        <span class="lbl">Sex:</span>
+        <span class="opts" data-group="sex"><label class="opt"><input type="radio" name="sex" value="M">M</label><label class="opt"><input type="radio" name="sex" value="F">F</label></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ WORK-UP + SUMMARY ============ -->
+  <div class="block cols" style="grid-template-columns:1fr 1fr;">
+    <div>
+      <div class="stitle">Requests / Notes / Outstanding work-up</div>
+      <textarea class="lined r6" name="workup" placeholder="e.g. ☐ Echo — requested"></textarea>
+      <div class="chips e-only">
+        <span class="sub">Add:</span>
+        <button type="button" class="chip" data-req="ECG">ECG</button>
+        <button type="button" class="chip" data-req="CXR">CXR</button>
+        <button type="button" class="chip" data-req="Echo">Echo</button>
+        <button type="button" class="chip" data-req="U&amp;E">U&amp;E</button>
+        <button type="button" class="chip" data-req="FBC">FBC</button>
+        <button type="button" class="chip" data-req="INR">INR</button>
+        <button type="button" class="chip" data-req="Blood gas">Blood gas</button>
+        <button type="button" class="chip" data-req="Physician review">Physician review</button>
+      </div>
+    </div>
+    <div>
+      <div class="stitle">Anaesthetist's assessment / plan</div>
+      <div class="line"><span class="lbl b" style="width:20mm">ASA</span>
+        <span class="opts" data-group="asa">
+          <label class="opt"><input type="radio" name="asa" value="I">I</label><label class="opt"><input type="radio" name="asa" value="II">II</label><label class="opt"><input type="radio" name="asa" value="III">III</label><label class="opt"><input type="radio" name="asa" value="IV">IV</label><label class="opt"><input type="radio" name="asa" value="V">V</label>
+          <label class="opt" style="margin-left:2mm"><input type="checkbox" name="asaE">E</label>
+        </span></div>
+      <div class="line"><span class="lbl b" style="width:20mm">Aspiration risk</span>
+        <span class="opts"><label class="opt"><input type="radio" name="aspiration" value="Low">Low</label><label class="opt"><input type="radio" name="aspiration" value="High">High</label></span>
+        <label class="chk" style="margin-left:6mm;align-self:center"><input type="checkbox" name="cm_reflux" data-hx="Reflux">Reflux</label></div>
+      <div class="line"><span class="lbl b" style="width:20mm">Outcome</span>
+        <span class="opts"><label class="opt"><input type="radio" name="outcome" value="Proceed">Proceed</label><label class="opt"><input type="radio" name="outcome" value="Optimise/Postpone">Optimise / Postpone</label></span></div>
+      <div class="line nowrap cond" data-if="outcome=Optimise/Postpone"><span class="lbl" style="width:20mm">Reason</span><span class="grow"><input type="text" name="outcomeReason"></span></div>
+      <div class="line"><span class="lbl b" style="width:20mm">Post-op</span>
+        <span class="opts"><label class="opt"><input type="radio" name="dest" value="Ward">Ward</label><label class="opt"><input type="radio" name="dest" value="ICU">ICU</label></span></div>
+      </div>
+    </div>
+
+
+  <!-- ============ HISTORY ============ -->
+  <div class="band">HISTORY</div>
+  <div class="block">
+    <div class="cols" style="grid-template-columns:1fr 1fr;">
+      <div>
+        <div class="line">
+          <span class="f"><label>Age</label><input type="text" name="age" class="xs auto" data-calc></span>
+          <span class="f"><label>Weight</label><input type="text" name="wt" class="xs" inputmode="decimal" data-calc><span class="unit">kg</span></span>
+          <span class="f"><label>Height</label><input type="text" name="ht" class="xs" inputmode="decimal" data-calc><span class="unit">cm</span></span>
+          <span class="f" style="margin-right:0"><label>BMI</label><input type="text" name="bmi" class="xs auto" data-calc></span>
+        </div>
+        <div class="line nowrap"><span class="f"><label>Allergies</label><label class="chk" style="margin-right:1mm"><input type="checkbox" name="allergyNone">None</label><span class="lbl">/</span></span><span class="grow"><input type="text" name="allergies"></span></div>
+        <div class="line nowrap"><span class="f"><label>Effort tolerance</label><i class="info" tabindex="0" style="margin-left:0">i<span class="tip"><b style="min-width:0">Good (≥4 METs)</b> — climbs 2 flights of stairs or walks up a hill without stopping; heavy housework.<br>
+            <b style="min-width:0">Moderate</b> — 1 flight of stairs without stopping.<br>
+            <b style="min-width:0">Poor (&lt;4 METs)</b> — cannot manage 1 flight; limited to light activity around the house.<br>
+            <b style="min-width:0">Unable to assess</b> — limited by pain, mobility or another non-cardiorespiratory reason.<br>
+            <span class="sub">Click the field for these options, or type your own.</span></span></i></span><span class="grow"><input type="text" name="effort" list="effort-list"></span></div>
+        <datalist id="effort-list">
+          <option value="Good (≥4 METs)">
+          <option value="Moderate">
+          <option value="Poor (&lt;4 METs)">
+          <option value="Unable to assess">
+        </datalist>
+      </div>
+      <div>
+        <div class="line nowrap"><span class="f"><label>Previous anaesthesia</label></span><span class="grow"><input type="text" name="prevAnaes"></span></div>
+        <div class="line nowrap"><span class="grow"><input type="text" name="prevAnaes2"></span></div>
+        <div class="line nowrap"><span class="grow"><input type="text" name="prevAnaes3"></span></div>
+        <div class="line" style="margin-top:.8mm"><label class="chk"><input type="checkbox" name="ponv">PONV</label><label class="chk"><input type="checkbox" name="severePain">Severe pain</label><label class="chk"><input type="checkbox" name="prevDiffAirway">Difficult airway</label><label class="chk"><input type="checkbox" name="prevDiffIV">Difficult IV</label></div>
+      </div>
+    </div>
+    <div class="cols rowline" style="grid-template-columns:62mm 1fr;">
+      <div class="comorb" id="comorb">
+        <label class="chk"><input type="checkbox" name="cm_htn" data-hx="Hypertension">Hypertension</label>
+        <label class="chk"><input type="checkbox" name="cm_rvd" data-hx="RVD">RVD</label>
+        <label class="chk"><input type="checkbox" name="cm_dm" data-hx="Diabetes">Diabetes</label>
+        <label class="chk"><input type="checkbox" name="cm_tb" data-hx="TB">TB (Prev / Curr)</label>
+        <label class="chk"><input type="checkbox" name="cm_cva" data-hx="CVA / TIA">CVA / TIA</label>
+        <label class="chk"><input type="checkbox" name="cm_thyroid" data-hx="Thyroid disease">Thyroid disease</label>
+        <label class="chk"><input type="checkbox" name="cm_ihd" data-hx="IHD / Prev MI">IHD / Prev MI</label>
+        <label class="chk"><input type="checkbox" name="cm_liver" data-hx="Liver disease">Liver disease</label>
+        <label class="chk"><input type="checkbox" name="cm_ccf" data-hx="CCF">CCF</label>
+        <label class="chk"><input type="checkbox" name="cm_epilepsy" data-hx="Epilepsy">Epilepsy</label>
+        <label class="chk"><input type="checkbox" name="cm_ckd" data-hx="CKD">CKD</label>
+        <label class="chk"><input type="checkbox" name="cm_anticoag">Anticoagulant</label>
+        <label class="chk"><input type="checkbox" name="cm_copd" data-hx="COPD / Asthma">COPD / Asthma</label>
+        <label class="chk"><input type="checkbox" name="cm_antiplatelet">Antiplatelet</label>
+        <div class="grp">Anaesthesia-specific</div>
+        <label class="chk"><input type="checkbox" name="cm_burns" data-hx="Burns">Burns</label>
+        <label class="chk"><input type="checkbox" name="cm_mh" data-hx="Malignant hyperthermia">Malignant HyperT.</label>
+        <label class="chk"><input type="checkbox" name="cm_porphyria" data-hx="Porphyria">Porphyria</label>
+        <label class="chk"><input type="checkbox" name="cm_scoline" data-hx="Scoline apnoea">Scoline apnoea</label>
+        <label class="chk" style="grid-column:1 / -1"><input type="checkbox" name="famHx" data-hx="Family hx of anaesthetic problems">Family hx of anaesthetic problems</label>
+      </div>
+      <div>
+        <div class="line nowrap"><span class="lbl b" style="width:21mm">Med Hx</span></div>
+        <textarea class="lined r7" name="medhx" id="medhx"></textarea>
+        <div class="line nowrap" style="margin-top:.6mm"><span class="lbl b" style="width:21mm">Meds</span></div>
+        <textarea class="lined r2" name="meds"></textarea>
+        <div class="line nowrap" style="margin-top:.6mm">
+          <label class="chk"><input type="checkbox" name="etoh">EtOH</label>
+          <label class="chk" style="margin-right:1mm"><input type="checkbox" name="smoker">Smoker</label>
+          <span class="f"><span class="lbl">(</span><span class="opts" style="flex-wrap:nowrap"><label class="opt"><input type="radio" name="smokerStatus" value="Prev">Prev</label><span class="lbl">/</span><label class="opt"><input type="radio" name="smokerStatus" value="Current">Current</label></span><input type="text" name="packYears" class="xs"><span class="unit">pk yrs)</span></span>
+          <label class="chk" style="margin-right:1mm"><input type="checkbox" name="substances">Substances</label>
+          <span class="grow"><input type="text" name="substancesDetail"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ EXAMINATION ============ -->
+  <div class="band banddate">EXAMINATION<span class="bd" style="left:calc(100% - 84mm + 2mm)"><span class="lbl b" style="width:17mm;color:var(--ink)">Airway</span><span class="opts"><label class="opt"><input type="radio" name="airway" value="Easy">Easy</label><label class="opt"><input type="radio" name="airway" value="Difficult">Difficult</label></span><label class="chk" style="margin-left:6mm;font-weight:400;align-self:center;letter-spacing:0"><input type="checkbox" name="cm_urti" data-hx="Recent URTI">Recent URTI</label></span></div>
+  <div class="block">
+    <div class="cols" style="grid-template-columns:1fr 84mm;">
+      <div>
+        <div class="line">
+          <span class="lbl b" style="width:11mm">Vitals</span>
+          <span class="f"><label>HR</label><input type="text" name="hr" class="xs"></span>
+          <span class="f"><label>BP</label><input type="text" name="bp" class="s"></span>
+          <span class="f"><label>SpO₂</label><input type="text" name="spo2" class="xs"><span class="unit">%</span><label>(FiO₂</label><input type="text" name="fio2" class="xs"><i class="info" tabindex="0" style="margin-left:.5mm">i<span class="tip">Nasal cannula (NPO₂), 1–6 L/min:<br>~4% FiO₂ added above room air per 1 L/min<br><br>Room air = 21%<br>1 L/min = 25%<br>2 L/min = 29%<br>3 L/min = 33%<br>4 L/min = 37%<br>5 L/min = 41%<br>6 L/min = 45%<br><span class="sub">Approximate — actual FiO₂ varies with breathing pattern.</span></span></i><label>)</label></span>
+          <span class="f" style="margin-right:0"><label>RR</label><input type="text" name="rr" class="xs"></span>
+        </div>
+        <div class="line" style="margin-top:.6mm">
+          <span class="lbl b" style="width:11mm">Gen</span>
+          <label class="chk"><input type="checkbox" name="gen_distress">Acute distress</label>
+          <label class="chk"><input type="checkbox" name="gen_dehyd">Dehydration</label>
+          <label class="chk"><input type="checkbox" name="gen_cachexia">Cachexia</label>
+          <label class="chk" style="margin-right:0"><input type="checkbox" name="gen_oedema">Oedema</label>
+        </div>
+        <div class="line nowrap" style="margin-top:.6mm">
+          <span class="lbl b" style="width:11mm"></span>
+          <label class="chk" style="margin-right:3mm"><input type="checkbox" name="osa">OSA</label>
+          <span class="opts letters" id="sb" style="flex-wrap:nowrap">
+            <label class="opt" title="Snoring loudly"><input type="checkbox" name="sb_S">S</label><label class="opt" title="Tired / daytime sleepiness"><input type="checkbox" name="sb_T">T</label><label class="opt" title="Observed apnoea"><input type="checkbox" name="sb_O">O</label><label class="opt" title="Pressure — treated hypertension"><input type="checkbox" name="sb_P" data-sbauto>P</label><label class="opt" title="BMI &gt; 35"><input type="checkbox" name="sb_B" data-sbauto>B</label><label class="opt" title="Age &gt; 50"><input type="checkbox" name="sb_A" data-sbauto>A</label><label class="opt" title="Neck circumference &gt; 40 cm"><input type="checkbox" name="sb_N">N</label><label class="opt" title="Gender male"><input type="checkbox" name="sb_G" data-sbauto>G</label>
+          </span>
+          <i class="info" tabindex="0">i<span class="tip">STOP-BANG — one point each:<br>
+            <b>S</b> Snoring loudly<br><b>T</b> Tired / daytime sleepiness<br><b>O</b> Observed apnoea<br><b>P</b> Pressure (treated hypertension)<br><b>B</b> BMI &gt; 35<br><b>A</b> Age &gt; 50<br><b>N</b> Neck circumference &gt; 40 cm<br><b>G</b> Gender male<br>
+            Risk of OSA: 0–2 low · 3–4 intermediate · 5–8 high (Chung et al.).<br><span class="sub">P, B, A and G are suggested from the chart (dashed circle) — confirm or untick.</span></span></i>
+          <span class="f" style="margin-left:2mm;margin-right:0"><label>Score</label><input type="text" name="sbScore" class="xs auto"><span class="unit">/8</span></span><span class="badge" id="sb-risk"></span>
+        </div>
+        <div class="line nowrap"><span class="grow"><input type="text" name="genNotes"></span></div>
+      </div>
+      <div class="airwaycol">
+        
+        <div class="line"><span class="lbl b" style="width:17mm">Mallampati</span>
+          <span class="opts"><label class="opt"><input type="radio" name="mp" value="I">I</label><label class="opt"><input type="radio" name="mp" value="II">II</label><label class="opt"><input type="radio" name="mp" value="III">III</label><label class="opt"><input type="radio" name="mp" value="IV">IV</label></span>
+          <label class="chk" style="margin-left:3mm"><input type="checkbox" name="r332">3:3:2</label><label class="chk"><input type="checkbox" name="bmi30">BMI &gt; 30</label></div>
+        <div class="line"><span class="lbl b" style="width:17mm">Neck</span>
+          <label class="chk"><input type="checkbox" name="neck_from">FROM</label><label class="chk"><input type="checkbox" name="neck_short">Short</label><label class="chk"><input type="checkbox" name="neck_limited">Limited movement</label></div>
+        <div class="line"><span class="lbl b" style="width:17mm">Teeth</span>
+          <label class="chk"><input type="checkbox" name="teeth_missing">Missing / Awkward</label><label class="chk"><input type="checkbox" name="teeth_loose">Loose</label></div>
+        <div class="line nowrap"><span class="grow"><input type="text" name="airwayNotes" placeholder="Airway notes"></span></div>
+      </div>
+    </div>
+    <div class="exam3 rowline">
+          <div><div class="hd">CVS<button type="button" class="qf e-only" data-qf="cvs" data-text="S1, S2, No murmurs, No failure">Normal</button></div><textarea class="lined r3" name="cvs"></textarea></div>
+          <div><div class="hd">Resp<button type="button" class="qf e-only" data-qf="resp" data-text="AEB, Clear, No distress">Normal</button></div><textarea class="lined r3" name="resp"></textarea></div>
+          <div><div class="hd">CNS<button type="button" class="qf e-only" data-qf="cns" data-text="GCS 15/15, Neurovascularly intact">Normal</button></div><textarea class="lined r3" name="cns"></textarea></div>
+    </div>
+  </div>
+
+  <!-- ============ INVESTIGATIONS ============ -->
+  <div class="band banddate"><span class="bd"><span class="lbl">Date</span><input type="text" name="labDate" class="date" placeholder="dd/mm/yy"></span>INVESTIGATIONS</div>
+  <div class="block cols" style="grid-template-columns:98mm 1fr;">
+    <div>
+      <div class="labrow"><span class="lh"><label class="lbl b">U&amp;E</label></span><span class="lc"><label>Na</label><input type="text" name="na"></span><span class="lc"><label>K</label><input type="text" name="k"></span><span class="lc"><label>Cl</label><input type="text" name="cl"></span><span class="lc"><label>Ur</label><input type="text" name="ur"></span><span class="lc"><label>Cr</label><input type="text" name="cr" data-calc></span></div>
+      <div class="labrow"><span class="lh"><label class="lbl b">FBC</label></span><span class="lc"><label>WCC</label><input type="text" name="wcc"></span><span class="lc"><label>Hb</label><input type="text" name="hb"></span><span class="lc"><label>Plt</label><input type="text" name="plt"></span><span class="lc"><label>INR</label><input type="text" name="inr"></span><span class="lc"><label>eGFR</label><input type="text" name="egfr" class="auto" title="CKD-EPI 2021 (creatinine, race-free) — needs Cr, age and sex"></span></div>
+      <div class="labrow"><span class="lh"><label class="lbl b">Gas</label></span><span class="lc"><label>pH</label><input type="text" name="bgPh"></span><span class="lc"><label>pCO₂</label><input type="text" name="bgPco2"></span><span class="lc"><label>pO₂</label><input type="text" name="bgPo2"></span><span class="lc"><label>HCO₃</label><input type="text" name="bgHco3"></span><span class="lc"><label>BE</label><input type="text" name="bgBe"></span></div>
+      <div class="labrow"><span class="lh"></span><span class="lc"><label>Lac</label><input type="text" name="bgLac"></span><span class="lc"><label>Na</label><input type="text" name="bgNa"></span><span class="lc"><label>K</label><input type="text" name="bgK"></span><span class="lc"><label>Ca</label><input type="text" name="bgCa"></span><span class="lc"><label>Gluc</label><input type="text" name="bgGluc"></span></div>
+      <div class="line nowrap"><span class="f"><label class="lbl b">Other:</label></span><span class="grow"><input type="text" name="otherInv"></span></div>
+      <div class="line nowrap"><span class="grow"><input type="text" name="otherInv2"></span></div>
+      <div class="line nowrap"><span class="grow"><input type="text" name="otherInv3"></span></div>
+    </div>
+    <div>
+      <div class="line nowrap"><span class="f inv2"><label class="lbl b">CXR:</label></span><span class="grow"><input type="text" name="cxr"></span></div>
+      <div class="line nowrap"><span class="grow"><input type="text" name="cxr2"></span></div>
+      <div class="line nowrap"><span class="f inv2"><label class="lbl b">ECG:</label></span><span class="grow"><input type="text" name="ecg"></span></div>
+      <div class="line nowrap"><span class="grow"><input type="text" name="ecg2"></span></div>
+      <div class="line nowrap"><span class="f inv2"><label class="lbl b">Echo / FATE:</label></span><span class="grow"><input type="text" name="echo"></span></div>
+      <div class="line nowrap"><span class="grow"><input type="text" name="echo2"></span></div>
+      <div class="line nowrap"><span class="grow"><input type="text" name="echo3"></span></div>
+    </div>
+  </div>
+
+  <!-- ============ ANAESTHETIC PLAN ============ -->
+  <div class="band">ANAESTHETIC PLAN</div>
+  <div class="block cols planblock" style="grid-template-columns:106mm 1fr;">
+    <div>
+      <div class="line nowrap">
+        <span class="lbl b" style="width:13mm">GA</span>
+        <label class="chk"><input type="checkbox" name="plan_routine">Routine</label>
+        <label class="chk"><input type="checkbox" name="plan_rsi">RSI</label>
+        <label class="chk"><input type="checkbox" name="plan_gas">Gas ind.</label>
+        <label class="chk"><input type="checkbox" name="plan_lma">LMA</label>
+        <label class="chk" style="margin-right:1mm"><input type="checkbox" name="plan_ett">ETT</label>
+        <span class="grow"><input type="text" name="ettSize"></span>
+      </div>
+      <div class="line nowrap">
+        <span class="lbl b" style="width:13mm">N/axial</span>
+        <label class="chk"><input type="checkbox" name="plan_spinal">Spinal</label>
+        <label class="chk"><input type="checkbox" name="plan_epidural">Epidural</label>
+        <label class="chk"><input type="checkbox" name="plan_cse">CSE</label>
+        <label class="chk"><input type="checkbox" name="plan_sedation">Sedation</label>
+      </div>
+      <div class="line nowrap">
+        <span style="width:13mm"></span>
+        <label class="chk" style="margin-right:1mm"><input type="checkbox" name="plan_regional">Regional</label>
+        <span class="grow"><input type="text" name="regionalDetail"></span>
+      </div>
+      <div class="line">
+        <span class="lbl b" style="width:13mm">Other</span>
+        <label class="chk"><input type="checkbox" name="plan_cmac">CMAC</label>
+        <label class="chk"><input type="checkbox" name="plan_tiva">TIVA</label>
+        <label class="chk"><input type="checkbox" name="plan_peeg">pEEG</label>
+        <label class="chk" style="margin-right:0"><input type="checkbox" name="plan_divaccess">Difficult IV access</label>
+      </div>
+      <div class="line nowrap planhd"><span class="lbl b">Plan / reasoning</span></div>
+      <textarea class="lined r4" name="planNotes"></textarea>
+    </div>
+    <div class="plancol">
+      <div class="cond icu" data-if="dest=ICU">
+        <div class="line nowrap"><span class="lbl b" style="width:9mm">ICU</span><span class="f"><label>Time / date booked</label></span><span class="grow"><input type="text" name="icuBooked"></span></div>
+        <div class="line nowrap icuchk">
+          <label class="chk"><input type="checkbox" name="icu_hfno">HFNO₂</label>
+          <label class="chk"><input type="checkbox" name="icu_intubated">Intubated</label>
+          <label class="chk"><input type="checkbox" name="icu_vaso">Vasopressors</label>
+          <label class="chk"><input type="checkbox" name="icu_aline">A-line</label>
+          <label class="chk" style="margin-right:0"><input type="checkbox" name="icu_cvp">CVC</label>
+        </div>
+        <textarea class="lined" name="icuNotes" placeholder="ICU notes / handover"></textarea>
+      </div>
+      <div class="sigbox">
+        <div class="sigspace"></div>
+        <div class="line" style="justify-content:space-between"><span class="sub">Anaesthetist signature &amp; stamp</span>
+          <span class="f" style="margin:0"><label>Date</label><input type="text" name="signDate" class="date" style="width:19mm" placeholder="dd/mm/yyyy"></span></div>
+        <div class="line nowrap"><span class="f"><label>Name</label></span><span class="grow"><input type="text" name="anaesName"></span></div>
+        <div class="line nowrap"><span class="f"><label>MP No.</label></span><span class="grow"><input type="text" name="mpNo"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"><span>Premedication is prescribed separately on the ward prescription chart.</span><span>NSH Pre-op Anaesthetic Assessment · v1.0 (Dec 2026) · Page 1 of 2 — continued overleaf</span></div>
+</div>
+
+<!-- ================= BACK PAGE ================= -->
+<div class="sheet back">
+  <div class="head">
+    <div class="title">
+      <div class="org">Western Cape Government · Health</div>
+      <h1>NEW SOMERSET HOSPITAL</h1>
+      <h2>Pre-operative Anaesthetic Assessment — continued</h2>
+    </div>
+    <div class="label-box">
+      <label>Name:</label><input type="text" name="b_ptName" class="xl" readonly tabindex="-1" title="Copied from page 1">
+      <label>Folder No.:</label><input type="text" name="b_folder" class="xl" readonly tabindex="-1" title="Copied from page 1">
+      <label>Date of Birth:</label><input type="text" name="b_dob" class="m" readonly tabindex="-1" title="Copied from page 1">
+    </div>
+  </div>
+
+  <!-- ============ CLINICAL NOTES + FINAL PLAN ============ -->
+  <div class="band">CLINICAL NOTES / REVIEWS</div>
+  <div class="block backtop">
+    <div class="toprow">
+      <div class="notescol">
+        <div class="line"><span class="stitle">Additional notes, comments &amp; reviews</span><span class="sub">— date, time &amp; sign each entry</span></div>
+        <textarea class="lined" name="clinNotes" id="clinNotes"></textarea>
+      </div>
+      <div class="plancol">
+      <div class="finalhd"><span class="stitle">Final anaesthetic plan</span><span class="sub">(after review / optimisation)</span>
+        <button type="button" class="qf e-only" id="copy-plan" title="Copy post-op destination, GA / neuraxial / other and ICU entries from page 1">Copy from p.1</button></div>
+      <div class="line"><span class="lbl b" style="width:17mm">Outcome</span>
+        <span class="opts"><label class="opt"><input type="radio" name="f_outcome" value="Proceed">Proceed</label><label class="opt"><input type="radio" name="f_outcome" value="Cancel">Cancel</label></span></div>
+      <div class="line nowrap cond" data-if="f_outcome=Cancel"><span class="lbl" style="width:17mm">Reason</span><span class="grow"><input type="text" name="f_cancelReason"></span></div>
+      <div class="line"><span class="lbl b" style="width:17mm">Post-op</span>
+        <span class="opts"><label class="opt"><input type="radio" name="f_dest" value="Ward">Ward</label><label class="opt"><input type="radio" name="f_dest" value="ICU">ICU</label></span></div>
+      <div class="line nowrap">
+        <span class="lbl b" style="width:13mm">GA</span>
+        <label class="chk"><input type="checkbox" name="f_plan_routine">Routine</label>
+        <label class="chk"><input type="checkbox" name="f_plan_rsi">RSI</label>
+        <label class="chk"><input type="checkbox" name="f_plan_gas">Gas ind.</label>
+        <label class="chk"><input type="checkbox" name="f_plan_lma">LMA</label>
+        <label class="chk" style="margin-right:1mm"><input type="checkbox" name="f_plan_ett">ETT</label>
+        <span class="grow"><input type="text" name="f_ettSize"></span>
+      </div>
+      <div class="line nowrap">
+        <span class="lbl b" style="width:13mm">N/axial</span>
+        <label class="chk"><input type="checkbox" name="f_plan_spinal">Spinal</label>
+        <label class="chk"><input type="checkbox" name="f_plan_epidural">Epidural</label>
+        <label class="chk"><input type="checkbox" name="f_plan_cse">CSE</label>
+        <label class="chk"><input type="checkbox" name="f_plan_sedation">Sedation</label>
+      </div>
+      <div class="line nowrap">
+        <span style="width:13mm"></span>
+        <label class="chk" style="margin-right:1mm"><input type="checkbox" name="f_plan_regional">Regional</label>
+        <span class="grow"><input type="text" name="f_regionalDetail"></span>
+      </div>
+      <div class="line nowrap">
+        <span class="lbl b" style="width:13mm">Other</span>
+        <label class="chk"><input type="checkbox" name="f_plan_cmac">CMAC</label>
+        <label class="chk"><input type="checkbox" name="f_plan_tiva">TIVA</label>
+        <label class="chk"><input type="checkbox" name="f_plan_peeg">pEEG</label>
+        <label class="chk" style="margin-right:0"><input type="checkbox" name="f_plan_divaccess">Difficult IV access</label>
+      </div>
+      <div class="cond icu" data-if="f_dest=ICU">
+        <div class="line nowrap"><span class="lbl b" style="width:9mm">ICU</span><span class="f"><label>Time / date booked</label></span><span class="grow"><input type="text" name="f_icuBooked"></span></div>
+        <div class="line nowrap icuchk">
+          <label class="chk"><input type="checkbox" name="f_icu_hfno">HFNO₂</label>
+          <label class="chk"><input type="checkbox" name="f_icu_intubated">Intubated</label>
+          <label class="chk"><input type="checkbox" name="f_icu_vaso">Vasopressors</label>
+          <label class="chk"><input type="checkbox" name="f_icu_aline">A-line</label>
+          <label class="chk" style="margin-right:0"><input type="checkbox" name="f_icu_cvp">CVC</label>
+        </div>
+        </div>
+      </div>
+    </div>
+    <textarea class="lined" name="clinNotes2" id="clinNotes2"></textarea>
+    <div class="signrow">
+      <div>
+        <div class="line"></div>
+        <div class="line nowrap"><span class="f"><label>Name</label></span><span class="grow"><input type="text" name="f_anaesName"></span></div>
+        <div class="line nowrap"><span class="f"><label>MP No.</label></span><span class="grow"><input type="text" name="f_mpNo"></span></div>
+      </div>
+      <div>
+        <div class="sigspace"></div>
+        <div class="line" style="justify-content:space-between"><span class="sub">Final plan — anaesthetist signature &amp; stamp</span>
+          <span class="f" style="margin:0"><label>Date</label><input type="text" name="f_signDate" class="date" style="width:19mm" placeholder="dd/mm/yyyy"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BLOOD GASES ============ -->
+  <div class="band">BLOOD GASES — PRE-OP / INTRA-OP / POST-OP</div>
+  <div class="block" style="margin-bottom:0">
+    <table class="gastbl">
+      <thead>
+<tr><th>Date / time</th><td><input type="text" name="g1_time" placeholder="dd/mm hh:mm"></td><td><input type="text" name="g2_time" placeholder="dd/mm hh:mm"></td><td><input type="text" name="g3_time" placeholder="dd/mm hh:mm"></td><td><input type="text" name="g4_time" placeholder="dd/mm hh:mm"></td><td><input type="text" name="g5_time" placeholder="dd/mm hh:mm"></td><td><input type="text" name="g6_time" placeholder="dd/mm hh:mm"></td></tr>
+<tr><th>FiO₂<span class="unit">%</span></th><td><input type="text" name="g1_fio2"></td><td><input type="text" name="g2_fio2"></td><td><input type="text" name="g3_fio2"></td><td><input type="text" name="g4_fio2"></td><td><input type="text" name="g5_fio2"></td><td><input type="text" name="g6_fio2"></td></tr>
+      </thead>
+      <tbody>
+<tr class="sep"><th>pH</th><td><input type="text" name="g1_ph" inputmode="decimal"></td><td><input type="text" name="g2_ph" inputmode="decimal"></td><td><input type="text" name="g3_ph" inputmode="decimal"></td><td><input type="text" name="g4_ph" inputmode="decimal"></td><td><input type="text" name="g5_ph" inputmode="decimal"></td><td><input type="text" name="g6_ph" inputmode="decimal"></td></tr>
+<tr><th>PaO₂<span class="unit">kPa</span></th><td><input type="text" name="g1_pao2" inputmode="decimal"></td><td><input type="text" name="g2_pao2" inputmode="decimal"></td><td><input type="text" name="g3_pao2" inputmode="decimal"></td><td><input type="text" name="g4_pao2" inputmode="decimal"></td><td><input type="text" name="g5_pao2" inputmode="decimal"></td><td><input type="text" name="g6_pao2" inputmode="decimal"></td></tr>
+<tr><th>PaCO₂<span class="unit">kPa</span></th><td><input type="text" name="g1_paco2" inputmode="decimal"></td><td><input type="text" name="g2_paco2" inputmode="decimal"></td><td><input type="text" name="g3_paco2" inputmode="decimal"></td><td><input type="text" name="g4_paco2" inputmode="decimal"></td><td><input type="text" name="g5_paco2" inputmode="decimal"></td><td><input type="text" name="g6_paco2" inputmode="decimal"></td></tr>
+<tr><th>BE<span class="unit">mmol/L</span></th><td><input type="text" name="g1_be" inputmode="decimal"></td><td><input type="text" name="g2_be" inputmode="decimal"></td><td><input type="text" name="g3_be" inputmode="decimal"></td><td><input type="text" name="g4_be" inputmode="decimal"></td><td><input type="text" name="g5_be" inputmode="decimal"></td><td><input type="text" name="g6_be" inputmode="decimal"></td></tr>
+<tr><th>HCO₃⁻<span class="unit">mmol/L</span></th><td><input type="text" name="g1_hco3" inputmode="decimal"></td><td><input type="text" name="g2_hco3" inputmode="decimal"></td><td><input type="text" name="g3_hco3" inputmode="decimal"></td><td><input type="text" name="g4_hco3" inputmode="decimal"></td><td><input type="text" name="g5_hco3" inputmode="decimal"></td><td><input type="text" name="g6_hco3" inputmode="decimal"></td></tr>
+<tr><th>Lact<span class="unit">mmol/L</span></th><td><input type="text" name="g1_lact" inputmode="decimal"></td><td><input type="text" name="g2_lact" inputmode="decimal"></td><td><input type="text" name="g3_lact" inputmode="decimal"></td><td><input type="text" name="g4_lact" inputmode="decimal"></td><td><input type="text" name="g5_lact" inputmode="decimal"></td><td><input type="text" name="g6_lact" inputmode="decimal"></td></tr>
+<tr><th>SBE<span class="unit">mmol/L</span></th><td><input type="text" name="g1_sbe" inputmode="decimal"></td><td><input type="text" name="g2_sbe" inputmode="decimal"></td><td><input type="text" name="g3_sbe" inputmode="decimal"></td><td><input type="text" name="g4_sbe" inputmode="decimal"></td><td><input type="text" name="g5_sbe" inputmode="decimal"></td><td><input type="text" name="g6_sbe" inputmode="decimal"></td></tr>
+<tr><th>Hb<span class="unit">g/dL</span></th><td><input type="text" name="g1_hb" inputmode="decimal"></td><td><input type="text" name="g2_hb" inputmode="decimal"></td><td><input type="text" name="g3_hb" inputmode="decimal"></td><td><input type="text" name="g4_hb" inputmode="decimal"></td><td><input type="text" name="g5_hb" inputmode="decimal"></td><td><input type="text" name="g6_hb" inputmode="decimal"></td></tr>
+<tr><th>Na⁺<span class="unit">mmol/L</span></th><td><input type="text" name="g1_na" inputmode="decimal"></td><td><input type="text" name="g2_na" inputmode="decimal"></td><td><input type="text" name="g3_na" inputmode="decimal"></td><td><input type="text" name="g4_na" inputmode="decimal"></td><td><input type="text" name="g5_na" inputmode="decimal"></td><td><input type="text" name="g6_na" inputmode="decimal"></td></tr>
+<tr><th>K⁺<span class="unit">mmol/L</span></th><td><input type="text" name="g1_k" inputmode="decimal"></td><td><input type="text" name="g2_k" inputmode="decimal"></td><td><input type="text" name="g3_k" inputmode="decimal"></td><td><input type="text" name="g4_k" inputmode="decimal"></td><td><input type="text" name="g5_k" inputmode="decimal"></td><td><input type="text" name="g6_k" inputmode="decimal"></td></tr>
+<tr><th>Cl⁻<span class="unit">mmol/L</span></th><td><input type="text" name="g1_cl" inputmode="decimal"></td><td><input type="text" name="g2_cl" inputmode="decimal"></td><td><input type="text" name="g3_cl" inputmode="decimal"></td><td><input type="text" name="g4_cl" inputmode="decimal"></td><td><input type="text" name="g5_cl" inputmode="decimal"></td><td><input type="text" name="g6_cl" inputmode="decimal"></td></tr>
+<tr><th>Ca²⁺<span class="unit">mmol/L</span></th><td><input type="text" name="g1_ca" inputmode="decimal"></td><td><input type="text" name="g2_ca" inputmode="decimal"></td><td><input type="text" name="g3_ca" inputmode="decimal"></td><td><input type="text" name="g4_ca" inputmode="decimal"></td><td><input type="text" name="g5_ca" inputmode="decimal"></td><td><input type="text" name="g6_ca" inputmode="decimal"></td></tr>
+<tr><th>Glucose<span class="unit">mmol/L</span></th><td><input type="text" name="g1_gluc" inputmode="decimal"></td><td><input type="text" name="g2_gluc" inputmode="decimal"></td><td><input type="text" name="g3_gluc" inputmode="decimal"></td><td><input type="text" name="g4_gluc" inputmode="decimal"></td><td><input type="text" name="g5_gluc" inputmode="decimal"></td><td><input type="text" name="g6_gluc" inputmode="decimal"></td></tr>
+      </tbody>
+    </table>
+    <div class="gascomm">
+      <div class="line"><span class="stitle">Comments</span></div>
+      <textarea class="lined r3" name="gasComments"></textarea>
+    </div>
+  </div>
+
+  <div class="footer" style="margin-top:auto;padding-top:1mm"><span>Date, time &amp; sign every entry.</span><span>NSH Pre-op Anaesthetic Assessment · v1.0 (Dec 2026) · Page 2 of 2</span></div>
+</div>
+
+</form>
+
+<script>
+'use strict';
+const form = document.getElementById('chart');
+const $n = n => form.elements[n];
+const val = n => { const e=$n(n); if(!e) return ''; if(e instanceof RadioNodeList) return e.value; if(e.type==='checkbox') return e.checked; return e.value.trim(); };
+function setVal(n, v){ const e=$n(n); if(!e) return; if(e instanceof RadioNodeList){ for(const r of e) r.checked = (r.value===v); } else if(e.type==='checkbox'){ e.checked=!!v; } else { e.value = v ?? ''; } }
+
+/* ---------- circle options: sync .on class; radios can be un-selected by clicking again ---------- */
+function syncOpts(){ form.querySelectorAll('.opt').forEach(l=>{ const i=l.querySelector('input'); l.classList.toggle('on', i.checked); }); }
+form.querySelectorAll('.opt input[type=radio]').forEach(r=>{
+  r.parentElement.addEventListener('mousedown', ()=>{ r.dataset.was = r.checked ? '1' : ''; });
+  r.addEventListener('click', ()=>{ if(r.dataset.was==='1'){ r.checked=false; r.dataset.was=''; r.dispatchEvent(new Event('change',{bubbles:true})); } });
+});
+
+/* ---------- conditional sections ---------- */
+function testCond(expr){
+  let m;
+  if((m = expr.match(/^(\w+)=(.+)$/))) return val(m[1]) === m[2];
+  if((m = expr.match(/^(\w+)~(.+)$/))) return m[2].split('|').includes(val(m[1]));
+  const v = val(expr); return v === true || (typeof v === 'string' && v !== '');
+}
+function syncConds(){ document.querySelectorAll('.cond').forEach(el=> el.classList.toggle('show', testCond(el.dataset.if))); }
+
+/* ---------- dates & derived values ---------- */
+function parseDMY(s){
+  const m = (s||'').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/); if(!m) return null;
+  let y=+m[3]; if(y<100) y += (y > (new Date().getFullYear()%100) ? 1900 : 2000);
+  const d=new Date(y, +m[2]-1, +m[1]); return (d.getMonth()===+m[2]-1) ? d : null;
+}
+function ageFrom(d){ const t=new Date(); let a=t.getFullYear()-d.getFullYear(); const md=t.getMonth()-d.getMonth(); if(md<0||(md===0&&t.getDate()<d.getDate())) a--; return a; }
+const num = s => { const x=parseFloat(String(s).replace(',','.')); return isFinite(x)?x:null; };
+
+function calcDerived(src){
+  // Age from DOB
+  const dob = parseDMY(val('dob'));
+  if(dob && src==='dob'){ const a=ageFrom(dob); if(a>=0 && a<130) setVal('age', String(a)); }
+  // BMI
+  if(src==='wt'||src==='ht'){
+    const w=num(val('wt')), h=num(val('ht'));
+    setVal('bmi', (w&&h&&h>50) ? (w/((h/100)**2)).toFixed(1) : '');
+  }
+  // eGFR CKD-EPI 2021 (creatinine in µmol/L)
+  if(['cr','dob','age','sex'].includes(src)){
+    const cr=num(val('cr')), age=num(val('age')), sex=val('sex');
+    if(cr && age && age>=18 && (sex==='M'||sex==='F')){
+      const scr=cr/88.4, f=sex==='F', k=f?0.7:0.9, a=f?-0.241:-0.302;
+      let e=142*Math.pow(Math.min(scr/k,1),a)*Math.pow(Math.max(scr/k,1),-1.200)*Math.pow(0.9938,age)*(f?1.012:1);
+      setVal('egfr', e>=90 ? '>90' : String(Math.round(e)));
+    } else if(src==='cr' && !cr){ setVal('egfr',''); }
+  }
+}
+
+/* ---------- STOP-BANG: P/B/A/G suggested from chart unless clinician has touched them ---------- */
+function sbSuggest(){
+  const sug = {
+    sb_P: val('cm_htn')===true,
+    sb_B: (num(val('bmi'))||0) > 35,
+    sb_A: (num(val('age'))||0) > 50,
+    sb_G: val('sex')==='M'
+  };
+  for(const [n, on] of Object.entries(sug)){
+    const e=$n(n); if(e.dataset.manual==='1') continue;
+    e.checked = on; e.parentElement.classList.toggle('autoset', on);
+  }
+}
+function bmiFlag(){ const e=$n('bmi30'); if(e.dataset.manual==='1') return; const b=num(val('bmi')); e.checked = b!==null && b>30; }
+$n('bmi30').addEventListener('click', e=>{ e.target.dataset.manual='1'; });
+function sbScore(){
+  const boxes=[...document.querySelectorAll('#sb input')]; const s=boxes.filter(b=>b.checked).length;
+  const any = boxes.some(b=>b.checked) || val('sbScore')!=='';
+  setVal('sbScore', any ? String(s) : '');
+  document.getElementById('sb-risk').textContent = any ? (s<=2?'Low risk':s<=4?'Intermediate risk':'High risk') : '';
+}
+document.querySelectorAll('#sb input').forEach(b=> b.addEventListener('click', ()=>{ b.dataset.manual='1'; b.parentElement.classList.remove('autoset'); }));
+
+/* ---------- comorbidity ticks write a starter line into Med Hx (removed again if left untouched) ---------- */
+function hxToggle(cb){
+  const ta=document.getElementById('medhx'), tag=cb.dataset.hx+': ';
+  let lines = ta.value ? ta.value.split('\n') : [];
+  if(cb.checked){ if(!lines.some(l=>l.startsWith(cb.dataset.hx+':'))){ lines = lines.filter(l=>l!==''); lines.push(tag); } }
+  else { lines = lines.filter(l=> l.trimEnd() !== tag.trimEnd()); }
+  ta.value = lines.join('\n');
+}
+
+/* ---------- quick-fill & work-up chips ---------- */
+document.querySelectorAll('[data-qf]').forEach(b=> b.addEventListener('click', ()=>{
+  const t=$n(b.dataset.qf); t.value = t.value ? t.value.replace(/\s+$/,'')+'\n'+b.dataset.text : b.dataset.text;
+}));
+document.querySelectorAll('[data-req]').forEach(b=> b.addEventListener('click', ()=>{
+  const t=$n('workup'); const line='☐ '+b.dataset.req+' — requested';
+  t.value = t.value ? t.value.replace(/\s+$/,'')+'\n'+line : line;
+}));
+form.querySelectorAll('input[name=smokerStatus]').forEach(r=> r.addEventListener('change', ()=>{ if(r.checked) setVal('smoker', true); }));
+$n('packYears').addEventListener('input', e=>{ if(e.target.value) setVal('smoker', true); });
+$n('allergyNone').addEventListener('change', e=>{ if(e.target.checked) setVal('allergies',''); });
+$n('allergies').addEventListener('input', e=>{ if(e.target.value) setVal('allergyNone', false); });
+
+/* ---------- master change handler ---------- */
+function refresh(src){
+  if(src) calcDerived(src);
+  bmiFlag(); sbSuggest(); sbScore(); syncConds(); syncOpts(); mirrorLabel();
+}
+form.addEventListener('input', e=>{ const n=e.target.name; if(e.target.hasAttribute('data-calc')) refresh(n); });
+form.addEventListener('change', e=>{
+  const t=e.target, n=t.name;
+  if(t.type==='checkbox' && t.dataset.hx) hxToggle(t);
+  if(n==='age') calcDerived('age');
+  refresh(n);
+});
+
+/* ---------- serialise / restore ---------- */
+function snapshot(){
+  const out={};
+  for(const el of form.elements){
+    if(!el.name) continue;
+    if(el.type==='radio'){ if(el.checked) out[el.name]=el.value; else if(!(el.name in out)) out[el.name]=''; }
+    else if(el.type==='checkbox') out[el.name]=el.checked;
+    else out[el.name]=el.value;
+  }
+  out._bmi30Manual = $n('bmi30').dataset.manual==='1';
+  out._sbManual = [...document.querySelectorAll('#sb input')].filter(b=>b.dataset.manual==='1').map(b=>b.name);
+  return out;
+}
+function restore(d){
+  clearAll();
+  for(const [k,v] of Object.entries(d)){ if(!k.startsWith('_')) setVal(k, v); }
+  $n('bmi30').dataset.manual = d._bmi30Manual ? '1' : '';
+  (d._sbManual||[]).forEach(n=>{ const e=$n(n); if(e) e.dataset.manual='1'; });
+  refresh();
+}
+function clearAll(){
+  form.reset();
+  $n('bmi30').dataset.manual='';
+  document.querySelectorAll('#sb input').forEach(b=>{ b.dataset.manual=''; b.parentElement.classList.remove('autoset'); });
+  document.getElementById('sb-risk').textContent='';
+}
+function todayDMY(){ const t=new Date(); return String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+'/'+t.getFullYear(); }
+
+function resetForm(){
+  if(!confirm('Clear every field for the next patient?')) return;
+  clearAll(); setVal('signDate', todayDMY()); refresh();
+}
+
+/* ---------- blank chart: preview & print, keeping the current entries ---------- */
+let held = null;
+function enterBlank(){ if(held) return; held = snapshot(); clearAll(); refresh(); document.body.classList.add('blank'); }
+function leaveBlank(){ if(!held) return; document.body.classList.remove('blank'); restore(held); held=null; }
+function toggleBlankPreview(){
+  const b=document.getElementById('btn-preview');
+  if(held){ leaveBlank(); b.classList.remove('active'); b.textContent='Preview blank'; }
+  else { enterBlank(); b.classList.add('active'); b.textContent='Exit blank preview'; }
+}
+let printingBlank=false;
+function printBlank(){
+  const wasPreview = !!held;
+  if(!wasPreview) enterBlank();
+  printingBlank = !wasPreview;
+  window.print();
+  // Chrome/Edge block on print(); Safari/Firefox return early and fire afterprint
+  setTimeout(()=>{ if(printingBlank){ printingBlank=false; leaveBlank(); } }, 0);
+}
+window.addEventListener('afterprint', ()=>{ if(printingBlank){ printingBlank=false; leaveBlank(); } });
+
+/* ---------- JSON export / import ---------- */
+function exportJSON(){
+  const d = snapshot(); d._form='nsh-preop-v1.0'; d._exported=new Date().toISOString();
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='preop_'+(val('folder')||'patient').replace(/[^\w-]+/g,'_')+'.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function importJSON(input){
+  const f=input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ restore(JSON.parse(r.result)); }catch(err){ alert('Could not read that file: '+err.message); } input.value=''; };
+  r.readAsText(f);
+}
+
+
+/* ---------- back page: patient label mirrors page 1; copy plan from page 1 ---------- */
+function mirrorLabel(){ setVal('b_ptName', val('ptName')); setVal('b_folder', val('folder')); setVal('b_dob', val('dob')); }
+['ptName','folder','dob'].forEach(n=> $n(n).addEventListener('input', mirrorLabel));
+const PLAN_FIELDS = ['dest','plan_routine','plan_rsi','plan_gas','plan_lma','plan_ett','ettSize','plan_spinal','plan_epidural','plan_cse','plan_sedation',
+  'plan_regional','regionalDetail','plan_cmac','plan_tiva','plan_peeg','plan_divaccess','icuBooked','icu_hfno','icu_intubated','icu_vaso','icu_aline','icu_cvp'];
+/* notes run on from the left-hand box into the full-width lines below */
+(function(){
+  const a=document.getElementById('clinNotes'), b=document.getElementById('clinNotes2');
+  a.addEventListener('input', ()=>{
+    let moved='';
+    while(a.scrollHeight > a.clientHeight + 1 && a.value){
+      const i=Math.max(a.value.lastIndexOf(' '), a.value.lastIndexOf('\n'));
+      if(i<=0) break;
+      moved = a.value.slice(i+1) + (moved ? (a.value[i]==='\n'?'\n':' ') + moved : '') ;
+      // keep the separator that was cut
+      moved = (a.value[i]==='\n' && !moved.startsWith('\n')) ? moved : moved;
+      a.value = a.value.slice(0,i);
+    }
+    if(moved){ b.value = moved + (b.value ? '\n' + b.value : ''); b.focus(); b.setSelectionRange(moved.length, moved.length); }
+  });
+})();
+document.getElementById('copy-plan').addEventListener('click', ()=>{
+  PLAN_FIELDS.forEach(n=> setVal('f_'+n, val(n)));
+  if(val('outcome')==='Proceed') setVal('f_outcome','Proceed');
+  refresh();
+});
+
+document.querySelectorAll('textarea.lined').forEach(ta=>{
+  const w=document.createElement('div'); w.className='ltwrap';
+  ta.parentNode.insertBefore(w, ta); w.appendChild(ta);
+  const r=document.createElement('div'); r.className='rules';
+  r.innerHTML='<div></div>'.repeat(90); w.appendChild(r);
+});
+setVal('signDate', todayDMY());
+refresh();
+</script>
+</body>
+</html>

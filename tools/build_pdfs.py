@@ -4,6 +4,8 @@ Build the pre-filled PDFs offered as quick downloads on the landing page.
 Reads window.DOCUMENTS from assets/js/documents.js (by loading index.html),
 opens every form that has a `pdf` entry in a clean browser, presses its
 Autofill button if `autofill: true`, and prints it to the `pdf.file` path.
+Entries with `prebuilt: true` are skipped (the A3 anaesthetic chart booklet is
+made by tools/build_a3_booklet.py).
 
 Run after changing any form that has a quick-download PDF:
 
@@ -14,6 +16,7 @@ Run after changing any form that has a quick-download PDF:
 For identical output to Windows/Calibri, install the metric-compatible
 Carlito font first (Debian/Ubuntu: apt install fonts-crosextra-carlito).
 """
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -22,10 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        exe = os.environ.get("CHROMIUM")          # optional path to an existing Chromium
+        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
         index = browser.new_page()
         index.goto((ROOT / "index.html").as_uri())
-        docs = index.evaluate("() => (window.DOCUMENTS || []).filter(d => d.href && d.pdf && d.pdf.file)")
+        docs = index.evaluate("() => (window.DOCUMENTS || []).filter(d => d.href && d.pdf && d.pdf.file && !d.pdf.prebuilt)")
         index.close()
 
         for doc in docs:

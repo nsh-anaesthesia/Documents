@@ -16,12 +16,13 @@ Built for the Department of Anaesthesia at New Somerset Hospital (NSH), Cape Tow
 
 | Category | Documents |
 |---|---|
-| Intra-operative | PCA Prescription |
+| Pre-operative | Pre-operative Anaesthetic Assessment (NSH pre-op / premed chart, 2 × A4) |
+| Intra-operative | Intra-operative Anaesthetic Record (NSH A3 chart, with a blank A3 booklet PDF) · PCA Prescription |
 | Obstetrics | C/S Prescription Chart · Induction of Labour Form |
-| Consent | Regional Anaesthesia Consent — General, Upper Limb, Lower Limb, Truncal & Plane *(draft)* |
-| Patient Information | Regional anaesthesia patient leaflets ×4 *(draft)*, linked by QR code from each consent form |
+| Consent | Regional Anaesthesia Consent — General, Upper Limb, Lower Limb, Truncal & Plane |
+| Patient Information | Regional anaesthesia patient leaflets ×4, linked by QR code from each consent form |
 | Audit, Safety & Data | Injury on Duty (PEP pack) · Patient Safety Incident (PSI) Reporting Form |
-| Coming soon | Intra-operative Anaesthetic Record · Consent for Anaesthesia · Surgical Safety Checklist |
+| Coming soon | Consent for Anaesthesia · Surgical Safety Checklist |
 
 The site's front page is always the up-to-date list. **Draft** documents are hidden there until
 you switch on the **Drafts** filter. Drafts also carry a DRAFT watermark and are not yet approved
@@ -85,6 +86,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 ```bash
 pip install playwright qrcode
 python tools/build_pdfs.py
+python tools/build_a3_booklet.py   # after changing the pre-op chart or anaesthetic record
 ```
 
 [`DEVELOPMENT.md`](DEVELOPMENT.md) has the full technical notes. They

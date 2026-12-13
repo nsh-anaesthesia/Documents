@@ -295,7 +295,7 @@
   window.REGIONAL = {
     // While true, every consent form and patient leaflet carries a DRAFT watermark
     // (on screen and in print). Set to false once the content is approved.
-    DRAFT: true,
+    DRAFT: false,
     BANDS: BANDS,
     FORM_BANDS: FORM_BANDS,
     GENERAL_RISKS: GENERAL_RISKS,

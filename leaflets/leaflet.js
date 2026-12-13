@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.1 · October 2026";
+  var VERSION = "1.0 · December 2026";
   var R = window.REGIONAL;
   var key = document.body.getAttribute("data-form");
   var f = R.FORMS[key];

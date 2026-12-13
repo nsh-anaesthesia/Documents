@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.3";
+  var VERSION = "1.0";
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
