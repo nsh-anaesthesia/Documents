@@ -129,11 +129,26 @@
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     });
 
+    // Within a category: documents without a subgroup first, then each subgroup under its own
+    // sub-heading (in the order subgroups first appear in documents.js). Each list is sorted by
+    // `order` (if set), then title.
+    function byOrder(a, b) {
+      var oa = a.order == null ? 999 : a.order, ob = b.order == null ? 999 : b.order;
+      return oa - ob || a.title.localeCompare(b.title);
+    }
+    var subOrder = [];
+    DOCS.forEach(function (d) { if (d.subgroup && subOrder.indexOf(d.subgroup) === -1) subOrder.push(d.subgroup); });
+
     els.list.innerHTML = keys.map(function (cat) {
-      var items = groups[cat].sort(function (a, b) { return a.title.localeCompare(b.title); });
+      var main = groups[cat].filter(function (d) { return !d.subgroup; }).sort(byOrder);
+      var html = main.length ? '<ul class="doc-list">' + main.map(renderDoc).join("") + "</ul>" : "";
+      subOrder.forEach(function (sg) {
+        var items = groups[cat].filter(function (d) { return d.subgroup === sg; }).sort(byOrder);
+        if (items.length) html += '<h3 class="subgroup">' + esc(sg) + "</h3>" +
+          '<ul class="doc-list">' + items.map(renderDoc).join("") + "</ul>";
+      });
       return '<section class="group" aria-label="' + esc(cat) + '">' +
-        "<h2>" + esc(cat) + "</h2>" +
-        '<ul class="doc-list">' + items.map(renderDoc).join("") + "</ul></section>";
+        "<h2>" + esc(cat) + "</h2>" + html + "</section>";
     }).join("");
   }
 

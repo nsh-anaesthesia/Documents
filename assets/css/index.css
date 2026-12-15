@@ -146,6 +146,13 @@
   color: var(--text-faint);
 }
 
+.group h3.subgroup {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
 .doc-list {
   list-style: none;
   margin: 0;
