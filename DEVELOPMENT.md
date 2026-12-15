@@ -92,5 +92,10 @@ The site is served at <https://nsh-anaesthesia.github.io/Documents/>.
   sheet side 1 = pre-op page 2 | page 1, side 2 = the intra-op record blank with no writing lines; print double-sided
   (flip on short edge) and fold. Rebuild it with `python tools/build_a3_booklet.py` (`pip install pypdf`); its
   `documents.js` entry has `prebuilt: true` so `build_pdfs.py` leaves it alone.
+  **Version B** (`forms/preop-anaesthetic-chart-b.html`, `forms/anaesthetic-record-b.html`, booklet
+  `forms/pdf/nsh-anaesthetic-chart-A3-booklet-B-blank.pdf`): copies of the standard pages with these differences —
+  pre-op page 2 has 3 fewer note lines and, below the blood gases, Status at conclusion + Comments / Difficulties
+  (moved from the record); the record has a Regional / CVC / A-line / Procedural notes block in their place.
+  A change to the shared parts must be made in both copies. `build_a3_booklet.py` builds both booklets.
 - After changing a form that has a quick-download PDF, run `python tools/build_pdfs.py`.
   Both build scripts accept `CHROMIUM=/path/to/chrome` to use an existing Chromium.

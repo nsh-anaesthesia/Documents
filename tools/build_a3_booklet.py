@@ -1,14 +1,15 @@
 """
-Build the blank A3 NSH anaesthetic chart booklet offered as the quick download
-for the Intra-operative Anaesthetic Record:
+Build the blank A3 NSH anaesthetic chart booklets offered as the quick downloads
+for the Intra-operative Anaesthetic Record and its Version B:
 
-    forms/pdf/nsh-anaesthetic-chart-A3-booklet-blank.pdf
+    forms/pdf/nsh-anaesthetic-chart-A3-booklet-blank.pdf     (standard)
+    forms/pdf/nsh-anaesthetic-chart-A3-booklet-B-blank.pdf   (Version B)
 
 One A3 sheet, printed double-sided and folded in half:
   side 1 (outside)  pre-op assessment page 2 (left) | page 1 (right, front cover)
   side 2 (inside)   intra-operative anaesthesia record, blank with no writing lines
 
-Run after changing forms/preop-anaesthetic-chart.html or forms/anaesthetic-record.html:
+Run after changing forms/preop-anaesthetic-chart[-b].html or forms/anaesthetic-record[-b].html:
 
     pip install playwright pypdf
     python -m playwright install chromium
@@ -25,7 +26,12 @@ from pypdf import PdfReader, PdfWriter, PageObject, Transformation
 from pypdf.generic import RectangleObject
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "forms" / "pdf" / "nsh-anaesthetic-chart-A3-booklet-blank.pdf"
+BOOKLETS = [  # (pre-op page, intra-op page, output)
+    ("forms/preop-anaesthetic-chart.html", "forms/anaesthetic-record.html",
+     "forms/pdf/nsh-anaesthetic-chart-A3-booklet-blank.pdf"),
+    ("forms/preop-anaesthetic-chart-b.html", "forms/anaesthetic-record-b.html",
+     "forms/pdf/nsh-anaesthetic-chart-A3-booklet-B-blank.pdf"),
+]
 
 MM = 72 / 25.4
 A3_W, A3_H = 420 * MM, 297 * MM   # landscape
@@ -47,15 +53,7 @@ def render(browser, rel, setup_js):
     return PdfReader(io.BytesIO(pdf))
 
 
-def main():
-    exe = os.environ.get("CHROMIUM")
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
-        preop = render(browser, "forms/preop-anaesthetic-chart.html", "() => enterBlank()")
-        intra = render(browser, "forms/anaesthetic-record.html",
-                       "() => { enterBlank(); document.body.classList.add('nolines'); }")
-        browser.close()
-
+def impose(preop, intra, out):
     if len(preop.pages) != 2:
         raise SystemExit(f"pre-op chart printed {len(preop.pages)} pages, expected 2")
     if len(intra.pages) != 1:
@@ -72,10 +70,23 @@ def main():
     inside.mediabox = RectangleObject([0, 0, A3_W, A3_H])
     w.add_page(inside)
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "wb") as f:
+    out = ROOT / out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "wb") as f:
         w.write(f)
-    print(f"built {OUT.relative_to(ROOT)}")
+    print(f"built {out.relative_to(ROOT)}")
+
+
+def main():
+    exe = os.environ.get("CHROMIUM")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        for pre, rec, out in BOOKLETS:
+            preop = render(browser, pre, "() => enterBlank()")
+            intra = render(browser, rec,
+                           "() => { enterBlank(); document.body.classList.add('nolines'); }")
+            impose(preop, intra, out)
+        browser.close()
 
 
 if __name__ == "__main__":

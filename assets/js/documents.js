@@ -27,8 +27,7 @@ window.SITE = {
   author: "MJ Rosslee",
   adminEmail: "michaeljon.rosslee@gmail.com",
   categories: [
-    "Pre-operative",
-    "Intra-operative",
+    "Peri-operative",
     "Post-operative",
     "Obstetrics",
     "Consent",
@@ -67,9 +66,36 @@ window.DOCUMENTS = [
     tags: ["IOL", "induction", "labour", "labor", "prescription", "drug chart"]
   },
   {
+    id: "preop-anaesthetic-chart-b",
+    title: "Pre-operative Anaesthetic Assessment (Version B)",
+    category: "Peri-operative",
+    description: "Version B: as the standard pre-op chart, with Status at conclusion and Comments / Difficulties below the blood gases (moved from the intra-op record).",
+    version: "1.0",
+    updated: "2026-12-15",
+    href: "forms/preop-anaesthetic-chart-b.html",
+    tags: ["pre-op", "preop", "premed", "premedication", "assessment", "ASA", "airway", "Mallampati", "STOP-BANG", "blood gas", "chart", "version B", "status at conclusion"]
+  },
+  {
+    id: "anaesthetic-record-b",
+    title: "Intra-operative Anaesthetic Record (Version B)",
+    category: "Peri-operative",
+    description: "Version B: as the standard A3 record, with a Regional / CVC / A-line / Procedural notes block in place of Status at conclusion and Comments.",
+    version: "1.0",
+    updated: "2026-12-15",
+    href: "forms/anaesthetic-record-b.html",
+    pdf: {
+      file: "forms/pdf/nsh-anaesthetic-chart-A3-booklet-B-blank.pdf",
+      label: "A3 Blank PDF",
+      download: "NSH Anaesthetic Chart - A3 Booklet - Version B - Blank.pdf",
+      autofill: false,
+      prebuilt: true
+    },
+    tags: ["chart", "intraop", "intra-op", "anaesthesia record", "anaesthetic record", "A3", "vital signs", "BP", "drugs", "fluids", "booklet", "version B", "regional", "CVC", "A-line", "procedure"]
+  },
+  {
     id: "pca-prescription",
     title: "PCA Prescription",
-    category: "Intra-operative",
+    category: "Peri-operative",
     description: "Patient-controlled analgesia: drug mixture, lock-out, side-effect orders and administration chart.",
     version: "1.0",
     updated: "2026-12-13",
@@ -85,7 +111,7 @@ window.DOCUMENTS = [
   {
     id: "preop-anaesthetic-chart",
     title: "Pre-operative Anaesthetic Assessment",
-    category: "Pre-operative",
+    category: "Peri-operative",
     description: "NSH pre-op / premed chart (2 × A4): history, examination, investigations, airway, anaesthetic plan, clinical notes and blood gases.",
     version: "1.0",
     updated: "2026-12-13",
@@ -95,7 +121,7 @@ window.DOCUMENTS = [
   {
     id: "anaesthetic-record",
     title: "Intra-operative Anaesthetic Record",
-    category: "Intra-operative",
+    category: "Peri-operative",
     description: "NSH A3 anaesthesia record: vital-signs chart, monitoring, airway, drugs, fluids in / out and events.",
     version: "1.0",
     updated: "2026-12-13",

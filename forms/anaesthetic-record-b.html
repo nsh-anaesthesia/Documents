@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSH Intra-operative Anaesthesia Record (A3, Version B)</title>
+<style>
+  :root{
+    --ink:#111; --line:#111; --thin:#8a8a8a; --muted:#555; --rule:#9a9a9a;
+    --accent:#2b6777; --accent-bg:#eaf2f3; --paper:#fff; --field-bg:#fbfbfa;
+    --lh:4.4mm;
+    /* grid geometry — must match the constants at the top of the script */
+    --c1:9mm; --c2:13mm; --cw:11.8mm; --rl:8mm;
+    --rh:4.25mm;              /* parameter / drug / fluid row height */
+    --ph:5.1mm;               /* vital-signs plot row height (10 units) */
+    --heavy:1.6px solid var(--line); --lite:1px solid var(--thin);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#d9d9d9;margin:0;padding:0 0 60px;font-size:11px;}
+
+  /* ---------- toolbar (screen only) ---------- */
+  .toolbar{position:sticky;top:0;z-index:50;width:420mm;margin:0 auto 12px;padding:8px 14px;background:var(--paper);border:1px solid #ccc;border-top:none;border-radius:0 0 4px 4px;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  .tbrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .tbrow + .tbrow{margin-top:6px;padding-top:6px;border-top:1px solid #e3e3e3;}
+  .toolbar h1{font-size:14px;margin:0 8px 0 0;}
+  .toolbar button{font-size:12px;padding:6px 11px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:3px;cursor:pointer;}
+  .toolbar button.secondary{background:#fff;color:var(--accent);}
+  .toolbar button.active{background:#b5651d;border-color:#b5651d;color:#fff;}
+  .toolbar .sep{flex:1 1 auto;}
+  .toolbar a.back{font-size:12px;color:var(--accent);text-decoration:none;white-space:nowrap;}
+  .toolbar a.back:hover{text-decoration:underline;}
+  .toolbar .lab{font-size:11.5px;color:var(--muted);}
+  .toolbar input[type=text], .toolbar select{font-size:12px;height:26px;border:1px solid #bbb;border-radius:3px;padding:0 5px;background:#fff;}
+  .toolbar input.q{width:46px;text-align:center;}
+  .mode{font-size:12px !important;padding:5px 9px !important;background:#fff !important;color:var(--ink) !important;border:1px solid #aaa !important;}
+  .mode.on{background:var(--ink) !important;color:#fff !important;border-color:var(--ink) !important;}
+  .mode .sym{font-weight:700;margin-right:3px;}
+  .stat{font-size:11.5px;color:var(--muted);}
+  .stat b{color:var(--ink);}
+  #mode-banner{display:none;width:420mm;margin:0 auto 10px;padding:6px 12px;background:#fff4e5;border:1px solid #e0a35a;color:#7a4510;font-size:12px;border-radius:3px;}
+  body.blank #mode-banner{display:block;}
+  body.blank .plotbar{opacity:.35;pointer-events:none;}
+
+  /* ---------- sheet: A3 landscape ---------- */
+  .sheet{width:420mm;height:297mm;margin:0 auto;background:var(--paper);border:1px solid #bbb;padding:6mm 12mm 5mm;position:relative;display:flex;flex-direction:column;}
+
+  .hdr{display:flex;align-items:baseline;flex-wrap:nowrap;gap:0;height:5mm;}
+  .hdr .title{font-size:15px;font-weight:800;text-decoration:underline;letter-spacing:.02em;margin-right:5mm;white-space:nowrap;}
+  .f{display:inline-flex;align-items:baseline;gap:1mm;margin:0 4mm 0 0;white-space:nowrap;}
+  .f > label, .lbl{color:var(--muted);font-size:10.5px;}
+  .lbl.b{color:var(--ink);font-weight:700;}
+  .grow{flex:1 1 auto;min-width:10mm;display:flex;}
+  .grow input{width:100%;}
+  .warn{color:#b5651d;font-size:10px;font-weight:600;}
+  .badge{white-space:nowrap;font-size:10px;font-weight:700;color:var(--accent);margin-left:1.5mm;}
+  body.blank .badge, body.blank .warn{display:none;}
+
+  input[type=text]{font-family:inherit;font-size:11px;border:none;border-bottom:1px solid var(--rule);background:var(--field-bg);padding:0 2px;height:4.2mm;border-radius:0;-webkit-appearance:none;appearance:none;}
+  input.xs{width:9mm;} input.s{width:14mm;} input.m{width:22mm;} input.l{width:34mm;}
+  input.auto, td input.auto{background:var(--accent-bg);}
+  input[type=checkbox]{accent-color:var(--accent);margin:0 .8mm 0 0;width:3.1mm;height:3.1mm;vertical-align:-.5mm;}
+  .chk{display:inline-flex;align-items:center;white-space:nowrap;margin-right:2.5mm;font-size:11px;}
+  .hdr .chk.hc{margin-right:4.5mm;}
+  .hdr.hg{display:grid;align-items:baseline;}
+  .hg .hs{display:flex;align-items:baseline;white-space:nowrap;min-width:0;}
+  .hg .hs.hr{padding-left:calc(1.6mm + 1.6px);}
+  #plot .cm rect{fill:#fff;fill-opacity:.88;stroke:#666;stroke-width:.15;}
+  #plot .cm text{font-size:2.9px;fill:#222;dominant-baseline:central;}
+  body.cmmode #plot .cm{cursor:move;}
+  /* blank variant without writing lines in the header boxes and Notes / Events (signature & date lines kept) */
+  body.nolines .boxes .ltwrap .rules, body.nolines td.notes .ltwrap .rules{display:none;}
+  body.nolines .boxes input[type=text]:not([name=signDate]){border-bottom-color:transparent;}
+  #cm-edit{position:fixed;z-index:70;display:none;font-size:12px;padding:2px 5px;border:1.5px solid var(--accent);border-radius:3px;width:260px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+
+  .opts{display:inline-flex;gap:.4mm;align-items:center;}
+  .opt{display:inline-block;min-width:4.6mm;text-align:center;padding:0 1.1mm;border:1.2px solid transparent;border-radius:3mm;cursor:pointer;user-select:none;font-size:11px;line-height:4mm;}
+  .opt input{display:none;}
+  .opt:hover{background:var(--accent-bg);}
+  .opt.on{border-color:var(--ink);font-weight:700;}
+  .slash{color:var(--muted);margin:0 .3mm;}
+
+  /* lined free-text */
+  textarea.lined{display:block;width:100%;font-family:inherit;font-size:11px;border:none;resize:none;overflow:hidden;padding:0 2px;line-height:var(--lh);background:transparent;position:relative;z-index:0;}
+  .ltwrap{position:relative;background:var(--field-bg);}
+  .ltwrap .rules{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  .ltwrap .rules div{height:var(--lh);border-bottom:1px solid var(--rule);}
+  textarea.r2{height:calc(var(--lh)*2);} textarea.r3{height:calc(var(--lh)*3);} textarea.r4{height:calc(var(--lh)*4);}
+
+  /* ---------- header boxes (aligned to the time grid) ---------- */
+  .frame{align-self:flex-start;border:var(--heavy);}
+  .boxes{display:grid;height:25mm;border-bottom:var(--heavy);
+    grid-template-columns:calc(var(--c1) + var(--c2) + 5*var(--cw)) calc(5*var(--cw)) calc(6*var(--cw)) calc(6*var(--cw)) 1fr;}
+  .boxes > div{padding:.8mm 1.6mm;overflow:hidden;}
+  .boxes > div + div{border-left:var(--heavy);}
+  .bt{font-weight:700;font-size:11.5px;margin-right:2mm;white-space:nowrap;}
+  .bl{display:flex;align-items:baseline;height:4.4mm;white-space:nowrap;}
+  .bl > .k{color:var(--ink);font-size:11px;margin-right:1.5mm;white-space:nowrap;}
+  .stat2{display:grid;grid-template-columns:1.1fr 1fr;column-gap:2.5mm;}
+  .qf{font-size:9.5px;padding:0 6px;margin-left:1.5mm;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:9px;cursor:pointer;line-height:3.6mm;}
+  .sigl{display:flex;align-items:flex-end;justify-content:space-between;height:5mm;margin-top:.6mm;}
+  .sigl .sigline{flex:1 1 auto;border-bottom:1px solid var(--rule);height:4.6mm;margin:0 4mm 0 1.5mm;}
+
+  /* ---------- main grid table ---------- */
+  table.grid{border-collapse:collapse;table-layout:fixed;width:calc(var(--c1) + var(--c2) + 31*var(--cw) + var(--rl));border-style:hidden;}
+  table.grid td, table.grid th{border:var(--lite);padding:0;height:var(--rh);vertical-align:middle;overflow:hidden;white-space:nowrap;}
+  table.grid th{font-weight:700;text-align:left;font-size:10.5px;padding-left:.6mm;}
+  table.grid th.sm{font-weight:400;}
+  table.grid th sub, table.grid th sup{font-size:7.5px;line-height:0;}
+  table.grid td.hk{border-left:var(--heavy);}     /* heavy left edge every 2 cells */
+  table.grid .hb > *{border-bottom:var(--heavy);}
+  table.grid .ht > *{border-top:var(--heavy);}
+  table.grid td input[type=text]{width:100%;height:100%;border:none;background:transparent;text-align:center;font-size:10px;padding:0 1px;}
+  table.grid td.nm input[type=text]{text-align:left;padding-left:1mm;}
+  table.grid td input.auto{background:var(--accent-bg);}
+  table.grid .scale{position:relative;overflow:visible;border-top:none;border-bottom:none;}
+  table.grid .scale span{position:absolute;left:.4mm;right:.4mm;text-align:center;background:var(--paper);transform:translateY(-50%);font-size:11px;line-height:1;}
+  table.grid .scale span.b{font-weight:800;}
+  table.grid td.c1lab{text-align:center;font-size:11px;}
+  table.grid td.time{font-weight:700;text-align:left;padding-left:.6mm;font-size:10.5px;}
+  table.grid td.time input{font-weight:600;font-size:9.5px !important;}
+  table.grid td.plotcell{padding:0;vertical-align:top;position:relative;border-top:var(--heavy);border-bottom:var(--heavy);}
+  table.grid td.notes{vertical-align:top;padding:.4mm 1mm;}
+  table.grid td.nlab{border-right-style:hidden;vertical-align:top;font-size:11px;padding:.4mm .6mm;white-space:normal;}
+  table.grid td.tot{border-left:var(--heavy);}
+  table.grid td.tot input{font-weight:700;}
+  table.grid td.toth{text-align:right;font-weight:700;padding-right:1mm;border-left:var(--heavy);}
+  table.grid td.io{font-size:11px;padding-left:.8mm;border-right:var(--heavy);}
+
+  /* plot */
+  #plot{display:block;cursor:crosshair;touch-action:none;}
+  #plot .g-thin{stroke:var(--thin);stroke-width:.2;}
+  #plot .g-heavy{stroke:var(--line);stroke-width:.42;}
+  #plot .g-tick{stroke:#555;stroke-width:.16;stroke-dasharray:.7 .7;}
+  #plot .lab{font-size:3.3px;fill:var(--ink);font-family:inherit;}
+  #plot .sbp, #plot .dbp{fill:none;stroke:#1d4f91;stroke-width:.42;stroke-linejoin:round;}
+  #plot .bpl{stroke:#1d4f91;stroke-width:.14;opacity:.6;}
+  #plot .hr{fill:#b0201c;}
+  #plot .map{fill:none;stroke:#5b2c83;stroke-width:.38;stroke-linecap:round;}
+  #plot .hrl{fill:none;stroke:#b0201c;stroke-width:.14;opacity:.55;}
+  #plot .ev line{stroke:#7a4510;stroke-width:.22;stroke-dasharray:1 .8;}
+  #plot .ev circle{fill:#fff;stroke:#7a4510;stroke-width:.3;}
+  #plot .ev text{font-size:2.6px;fill:#7a4510;font-weight:700;text-anchor:middle;dominant-baseline:central;}
+  #plot .clip text{font-size:2.4px;fill:#1d4f91;font-weight:700;}
+  #plot .ghost{opacity:.45;pointer-events:none;}
+  #tip{position:fixed;display:none;z-index:60;pointer-events:none;background:#222;color:#fff;font-size:11px;padding:2px 6px;border-radius:3px;white-space:nowrap;}
+
+  .footer{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:auto;padding-top:1mm;}
+
+  .e-only{}
+  body.blank .e-only{display:none !important;}
+  body.blank input.auto, body.blank td input.auto{background:transparent;}
+  ::placeholder{color:#b4b4b4;}
+
+  @media print{
+    @page{size:A3 landscape;margin:0;}
+    body{background:#fff;padding:0;}
+    .toolbar, #mode-banner, .e-only, .qf, #tip{display:none !important;}
+    .sheet{border:none;margin:0;height:296mm;overflow:hidden;}
+    :focus{outline:none !important;}
+    ::placeholder{color:transparent !important;}
+    input[type=text], textarea.lined, .ltwrap{background-color:transparent !important;}
+    input.auto, td input.auto{background:transparent !important;}
+    .opt:hover{background:none;}
+    #plot .ghost{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="tbrow">
+    <a class="back" href="../index.html" title="Back to the list of forms">← All forms</a>
+    <h1>NSH Intra-operative Anaesthesia Record — A3 · Version B</h1>
+    <button type="button" onclick="window.print()" title="Prints what is filled in on screen (A3 landscape)">Print completed</button>
+    <button type="button" onclick="printBlank()" title="Prints an empty pen-and-paper chart; your entries are kept">Print blank chart</button>
+    <button type="button" onclick="printBlank(true)" title="Blank chart without the writing lines in the boxes and Notes / Events">Print blank — no lines</button>
+    <button type="button" class="secondary" id="btn-preview" onclick="toggleBlankPreview()">Preview blank</button>
+    <span class="sep"></span>
+    <span class="stat" id="stat-dur"></span>
+    <span class="stat" id="stat-bal"></span>
+    <span class="sep"></span>
+    <button type="button" class="secondary" onclick="exportJSON()">Export JSON</button>
+    <button type="button" class="secondary" onclick="document.getElementById('import-file').click()">Import JSON</button>
+    <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importJSON(this)">
+    <button type="button" class="secondary" onclick="resetForm()">Reset for next patient</button>
+  </div>
+  <div class="tbrow plotbar">
+    <span class="lab">Each column =</span>
+    <select id="interval" title="Time per grid column; the dashed ticks split each column into thirds">
+      <option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option>
+    </select>
+    <span class="lab" style="margin-left:6px">Click the chart to plot:</span>
+    <button type="button" class="mode on" data-mode="sbp"><span class="sym">∨</span>Systolic <u>S</u></button>
+    <button type="button" class="mode" data-mode="dbp"><span class="sym">∧</span>Diastolic <u>D</u></button>
+    <button type="button" class="mode" data-mode="hr"><span class="sym" style="color:#b0201c">●</span><u>H</u>R</button>
+    <button type="button" class="mode" data-mode="map"><span class="sym" style="color:#5b2c83">×</span><u>M</u>AP</button>
+    <button type="button" class="mode" data-mode="ev"><span class="sym" style="color:#7a4510">①</span><u>E</u>vent</button>
+    <button type="button" class="mode" data-mode="cm" title="Click the chart to place a comment; click a comment to edit it, drag it to move it"><span class="sym" style="color:#444">✎</span>Comme<u>n</u>t</button>
+    <button type="button" class="mode" data-mode="erase"><span class="sym">✕</span>Erase <u>X</u></button>
+    <button type="button" class="secondary" onclick="undo()" title="Ctrl+Z">Undo</button>
+    <span class="sep"></span>
+    <span class="lab">Type a reading:</span>
+    <input type="text" id="q-time" class="q" placeholder="now" title="hh:mm — leave blank for now">
+    <input type="text" id="q-sbp" class="q" placeholder="SBP">
+    <input type="text" id="q-dbp" class="q" placeholder="DBP">
+    <input type="text" id="q-hr" class="q" placeholder="HR">
+    <input type="text" id="q-map" class="q" placeholder="MAP">
+    <button type="button" onclick="quickAdd()">Add</button>
+  </div>
+</div>
+<div id="mode-banner">Blank preview — this is how the pen-and-paper chart prints. Your entries are kept and come back when you leave preview.</div>
+<div id="tip"></div>
+<input type="text" id="cm-edit" placeholder="Comment — Enter to save, Esc to cancel">
+
+<form id="chart" autocomplete="off" onsubmit="return false">
+<div class="sheet">
+
+  <!-- ============ HEADER LINES ============ -->
+  <div class="hdr hg" style="grid-template-columns:calc(var(--c1) + var(--c2) + 16*var(--cw)) 1fr;margin-bottom:2.2mm">
+    <div class="hs">
+      <span class="title">ANAESTHESIA RECORD</span>
+      <span class="f"><label>Date</label><input type="text" name="date" class="m" placeholder="dd/mm/yyyy"></span>
+      <span class="f" style="flex:1 1 auto;margin-right:4mm"><label class="lbl b">Anaesthetists</label><span class="grow"><input type="text" name="anaesthetists"></span></span>
+    </div>
+    <div class="hs hr">
+      <label class="chk hc"><input type="checkbox" name="stdMon">Standard monitoring <span class="lbl" style="margin-left:1mm">(ECG, BP, Sats)</span></label>
+      <label class="chk hc"><input type="checkbox" name="warmer">Warmer</label>
+      <label class="chk hc"><input type="checkbox" name="tempProbe">Temp probe</label>
+      <label class="chk hc"><input type="checkbox" name="aline">A-line</label>
+    </div>
+  </div>
+  <div class="hdr hg" style="grid-template-columns:calc(var(--c1) + var(--c2) + 10*var(--cw)) calc(6*var(--cw)) 1fr;margin-bottom:1.2mm">
+    <div class="hs">
+      <span class="f"><label>Start time</label><input type="text" name="startTime" class="s" placeholder="hh:mm"></span>
+      <span class="f"><label>Finish time</label><input type="text" name="finishTime" class="s" placeholder="hh:mm"></span>
+      <label class="chk hc"><input type="checkbox" name="who" title="WHO Surgical Safety Checklist">WHO checklist</label>
+    </div>
+    <div class="hs hr">
+      <span class="f" style="margin-right:0"><label style="color:var(--ink);font-size:11px">Throat pack</label>
+        <label class="chk" style="margin-right:2mm"><input type="checkbox" name="tpIn">In</label><label class="chk" style="margin-right:0"><input type="checkbox" name="tpOut">Out</label>
+        <span class="warn e-only" id="tp-warn" style="margin-left:1.5mm"></span></span>
+    </div>
+    <div class="hs hr">
+      <label class="chk hc"><input type="checkbox" name="calf">Calf compressor</label>
+      <label class="chk hc"><input type="checkbox" name="ngt">NGT</label>
+      <label class="chk hc"><input type="checkbox" name="urinecath">Urine cath</label>
+      <label class="chk hc"><input type="checkbox" name="peeg">pEEG</label>
+      <label class="chk hc" style="margin-right:1.2mm"><input type="checkbox" name="cvc">CVC</label><span class="lbl" style="margin-right:.8mm">(</span><label class="chk"><input type="checkbox" name="cvcSterile">Sterile technique</label><label class="chk"><input type="checkbox" name="cvcUs">U/S guided</label><label class="chk" style="margin-right:0"><input type="checkbox" name="cvcWire">Guide wire removed</label><span class="lbl" style="margin-left:.3mm">)</span>
+    </div>
+  </div>
+
+  <!-- ============ HEADER BOXES ============ -->
+  <div class="frame">
+  <div class="boxes">
+    <div>
+      <div class="bl" style="justify-content:space-between"><span class="bt">Technique</span>
+        <span><span class="k" style="font-weight:700">O₂ +</span>
+          <span class="opts"><label class="opt"><input type="radio" name="gas" value="Air">Air</label><span class="slash">/</span><label class="opt"><input type="radio" name="gas" value="N2O">N₂O</label></span></span></div>
+      <div class="bl" style="justify-content:flex-end"><label class="chk"><input type="checkbox" name="eyes">Eyes</label><label class="chk" style="margin-right:0"><input type="checkbox" name="ppp" title="Pressure point protection">PPP</label></div>
+      <textarea class="lined r3" name="technique"></textarea>
+    </div>
+    <div>
+      <div class="bl"><span class="bt">Vascular access</span></div>
+      <div class="bl"><span class="k">Peripheral</span><span class="grow"><input type="text" name="ivPeriph"></span></div>
+      <div class="bl"><span class="grow"><input type="text" name="ivPeriph2"></span></div>
+      <div class="bl"><span class="k">Central</span><span class="grow"><input type="text" name="ivCentral"></span></div>
+      <div class="bl"><span class="k">Arterial</span><span class="grow"><input type="text" name="ivArterial"></span></div>
+    </div>
+    <div>
+      <div class="bl"><span class="bt">Airway</span>
+        <span class="opts"><label class="opt"><input type="radio" name="awVent" value="SV">SV</label><span class="slash">/</span><label class="opt"><input type="radio" name="awVent" value="IPPV">IPPV</label></span></div>
+      <div class="bl"><span class="opts"><label class="opt"><input type="radio" name="awDevice" value="ETT">ETT</label><span class="slash">/</span><label class="opt"><input type="radio" name="awDevice" value="LMA">LMA</label></span>
+        <span class="grow" style="margin-left:1.5mm"><input type="text" name="awSize" placeholder="size, cuff, depth"></span></div>
+      <div class="bl"><span class="k">Laryngoscopy</span><span class="grow"><input type="text" name="laryngoscopy" placeholder="CL grade, blade / device"></span></div>
+      <div class="bl"><span class="k">Air entry</span><label class="chk" style="margin-right:1.5mm"><input type="checkbox" name="airEntry5pt">5-Point / Bilateral</label><span class="grow"><input type="text" name="airEntry"></span></div>
+      <div class="bl"><span class="k">Cuff</span><input type="text" name="cuffP" class="s"><span class="unit lbl" style="margin-left:1mm">cmH₂O</span><span class="k" style="margin-left:5mm">Depth</span><input type="text" name="ettDepth" class="s"><span class="unit lbl" style="margin-left:1mm">cm</span></div>
+    </div>
+    <div class="procnotes" style="grid-column:span 2">
+      <div class="bt">Regional / CVC / A-line / Procedural notes</div>
+      <textarea class="lined r4" name="procNotes"></textarea>
+    </div>
+  </div>
+
+  <!-- ============ GRID (built by script) ============ -->
+  <table class="grid" id="grid"></table>
+  </div>
+
+  <div class="footer"><span>∨ Systolic · ∧ Diastolic · ● Heart Rate · × MAP</span><span>NSH Intra-operative Anaesthesia Record · Version B · v1.0 (Dec 2026) · A3</span></div>
+</div>
+</form>
+
+<datalist id="drug-list">
+  <option value="Propofol (mg)"><option value="Ketamine (mg)"><option value="Etomidate (mg)"><option value="Thiopentone (mg)">
+  <option value="Fentanyl (mcg)"><option value="Morphine (mg)"><option value="Alfentanil (mcg)"><option value="Remifentanil">
+  <option value="Suxamethonium (mg)"><option value="Rocuronium (mg)"><option value="Atracurium (mg)"><option value="Cisatracurium (mg)">
+  <option value="Neostigmine (mg)"><option value="Glycopyrrolate (mg)"><option value="Atropine (mg)"><option value="Sugammadex (mg)">
+  <option value="Phenylephrine (mcg)"><option value="Ephedrine (mg)"><option value="Adrenaline (mcg)"><option value="Noradrenaline">
+  <option value="Dexamethasone (mg)"><option value="Ondansetron (mg)"><option value="Paracetamol (g)"><option value="Ketorolac (mg)">
+  <option value="Cefazolin (g)"><option value="Tranexamic acid (g)"><option value="Oxytocin (IU)"><option value="Midazolam (mg)">
+  <option value="Bupivacaine 0.5% heavy (mL)"><option value="Lignocaine (mg)"><option value="Sevoflurane"><option value="Isoflurane">
+</datalist>
+<datalist id="fluid-list">
+  <option value="Ringer's"><option value="Balsol"><option value="Plasmalyte"><option value="0.9% NaCl"><option value="Voluven">
+  <option value="RCC"><option value="FFP"><option value="Platelets"><option value="Cell saver">
+</datalist>
+
+<script>
+'use strict';
+/* ---------- geometry (mm) — keep in step with the CSS variables ---------- */
+const C2=13, CW=11.8, PH=5.1, NCELL=31, NROW=21, VTOP=220, VSTEP=10;
+const PW = C2 + NCELL*CW, PHT = NROW*PH;
+const NDRUG=10, NIN=4, NPER=15;
+
+const form = document.getElementById('chart');
+const grid = document.getElementById('grid');
+
+/* ---------- build the grid ---------- */
+(function build(){
+  let h = '<colgroup><col style="width:var(--c1)"><col style="width:var(--c2)">';
+  for(let i=0;i<NCELL;i++) h += '<col style="width:var(--cw)">';
+  h += '<col style="width:var(--rl)"></colgroup>';
+  const cells = (pfx, n=NCELL, cls='') => { let s=''; for(let i=0;i<n;i++) s += `<td class="${i%2===0?'hk':''}"><input type="text" name="${pfx}_${i}" ${cls}></td>`; return s; };
+
+  const P = [ // [key, label]
+    ['fio2','F<sub>i</sub>O₂'], ['sao2','S<sub>a</sub>O₂'], ['petco2','P<sub>Et</sub>CO₂'], ['etgas','Et <sub>gas</sub>'],
+    ['paw','P<sub>AW</sub>/P<sub>Mean</sub>'], ['minvol','MV'], ['temp','T°'], ['gasno',''], ['blank2',''], ['blank3',''] ];
+  h += '<tbody>';
+  P.forEach(([k,a],i)=>{ h += `<tr class="${i===P.length-1?'hb':''}"><th colspan="2">${a}</th>${cells('p_'+k)}<td></td></tr>`; });
+
+  // TIME row
+  h += '<tr class="ht hb"><td style="border-right:var(--heavy)"></td><td class="time">TIME→</td>';
+  for(let i=0;i<30;i++) h += `<td class="${i%2===0?'hk':''}"><input type="text" name="t_${i}"></td>`;
+  h += '<td class="hk time" style="text-align:right;padding-right:.4mm">←TIME</td><td></td></tr>';
+
+  // plot row
+  const scale = () => { let s=''; for(let v=VTOP; v>=20; v-=20){ const y=(VTOP-v)/VSTEP*PH; s += `<span class="${v%100===0?'b':''}" style="top:${y}mm">${v}</span>`; } return s; };
+  h += `<tr class="ht"><td class="scale" style="height:${PHT}mm;border-right:var(--heavy)">${scale()}</td>`;
+  h += `<td class="plotcell" colspan="${NCELL+1}"><svg id="plot" width="${PW}mm" height="${PHT}mm" viewBox="0 0 ${PW} ${PHT}"></svg></td>`;
+  h += `<td class="scale" style="border-left:var(--heavy)">${scale()}</td></tr>`;
+
+  // notes / events
+  h += `<tr class="ht hb"><td colspan="2" class="nlab">Notes / Events</td><td colspan="${NCELL+1}" class="notes" style="height:15mm"><textarea class="lined r3" name="events" id="events"></textarea></td></tr>`;
+
+  // drug grid: header row (times mirror the TIME row) + drug rows
+  const per = (pfx, cls='') => { let s=''; for(let i=0;i<NPER;i++) s += `<td colspan="2" class="hk"><input type="text" name="${pfx}_${i}" ${cls}></td>`; return s; };
+  h += `<tr><td colspan="2" class="nm"><input type="text" name="dhdr" class="e-only" placeholder="Drugs" readonly tabindex="-1" style="color:var(--muted)"></td>${per('dt','class="auto" readonly tabindex="-1"')}<td colspan="2" class="toth">Totals</td></tr>`;
+  for(let r=0;r<NDRUG;r++) h += `<tr data-sum="d${r}" class="${r===NDRUG-1?'hb':''}"><td colspan="2" class="nm"><input type="text" name="d${r}_name" list="drug-list"></td>${per('d'+r)}<td colspan="2" class="tot"><input type="text" name="d${r}_tot" class="auto"></td></tr>`;
+  // fluids in
+  for(let r=0;r<NIN;r++){
+    h += `<tr data-sum="i${r}" class="${r===0?'ht':''} ${r===NIN-1?'hb':''}">`;
+    if(r===0) h += `<td rowspan="${NIN}" class="io">In</td>`;
+    h += `<td class="nm"><input type="text" name="i${r}_name" list="fluid-list"></td>${per('i'+r)}<td colspan="2" class="tot"><input type="text" name="i${r}_tot" class="auto"></td></tr>`;
+  }
+  // out
+  [['ob','Blood'],['ou','Urine'],['ox',null]].forEach(([k,lab],r)=>{
+    h += `<tr data-sum="${k}" class="${r===0?'ht':''}">`;
+    if(r===0) h += `<td rowspan="3" class="io">Out</td>`;
+    h += (lab ? `<td class="io" style="border-right:1px solid var(--thin)">${lab}</td>` : `<td class="nm"><input type="text" name="${k}_name"></td>`) + `${per(k)}<td colspan="2" class="tot"><input type="text" name="${k}_tot" class="auto"></td></tr>`;
+  });
+  h += '</tbody>';
+  grid.innerHTML = h;
+})();
+
+
+/* ---------- static plot grid ---------- */
+const svg = document.getElementById('plot');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k, attrs[k]); (parent||svg).appendChild(e); return e; };
+(function drawGrid(){
+  const g = el('g', {});
+  for(let r=1;r<NROW;r++){ const v=VTOP-r*VSTEP, y=r*PH; el('line',{x1:0,x2:PW,y1:y,y2:y,class:(v%50===0)?'g-heavy':'g-thin'},g); }
+  for(let i=0;i<NCELL;i++){
+    const x=C2+i*CW;
+    el('line',{x1:x,x2:x,y1:0,y2:PHT,class:(i%2===0)?'g-heavy':'g-thin'},g);
+    for(const f of [1/3,2/3]) el('line',{x1:x+f*CW,x2:x+f*CW,y1:0,y2:PHT,class:'g-tick'},g);
+  }
+  const t1 = el('text',{x:C2/2,y:3.6,class:'lab','text-anchor':'middle'},g); t1.textContent='Pre- Ø';
+})();
+const layer = el('g', {id:'marks'});
+const cmLayer = el('g', {id:'comments'});
+const ghost = el('g', {class:'ghost'});
+
+/* ---------- helpers ---------- */
+const $n = n => form.elements[n];
+const val = n => { const e=$n(n); if(!e) return ''; if(e instanceof RadioNodeList) return e.value; if(e.type==='checkbox') return e.checked; return e.value.trim(); };
+function setVal(n, v){ const e=$n(n); if(!e) return; if(e instanceof RadioNodeList){ for(const r of e) r.checked=(r.value===v); } else if(e.type==='checkbox'){ e.checked=!!v; } else { e.value = v ?? ''; } }
+const num = s => { const x=parseFloat(String(s).replace(',','.')); return isFinite(x)?x:null; };
+const parseHM = s => { const m=(s||'').trim().match(/^(\d{1,2})[:h.]?(\d{2})$/); if(!m) return null; const h=+m[1], mi=+m[2]; return (h<24&&mi<60) ? h*60+mi : null; };
+const fmtHM = m => { m=((Math.round(m)%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+const todayDMY = () => { const t=new Date(); return String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+'/'+t.getFullYear(); };
+const intervalMin = () => +document.getElementById('interval').value;
+
+/* circle options */
+function syncOpts(){ form.querySelectorAll('.opt').forEach(l=> l.classList.toggle('on', l.querySelector('input').checked)); }
+form.querySelectorAll('.opt input[type=radio]').forEach(r=>{
+  r.parentElement.addEventListener('mousedown', ()=>{ r.dataset.was = r.checked ? '1' : ''; });
+  r.addEventListener('click', ()=>{ if(r.dataset.was==='1'){ r.checked=false; r.dataset.was=''; r.dispatchEvent(new Event('change',{bubbles:true})); } });
+});
+
+/* ---------- TIME row: filled from start time & interval; a cell you type in is left alone ---------- */
+function timeBase(){ // minutes-of-day at the left edge of column 0
+  const t0 = parseHM(val('t_0')); if(t0!==null) return t0;
+  const s = parseHM(val('startTime')); if(s===null) return null;
+  const iv=intervalMin(); return Math.floor(s/iv)*iv;
+}
+function fillTimes(){
+  const s = parseHM(val('startTime')), iv=intervalMin();
+  const base = s===null ? null : Math.floor(s/iv)*iv;
+  for(let i=0;i<30;i++){
+    const e=$n('t_'+i); if(e.dataset.manual==='1') continue;
+    e.value = base===null ? '' : fmtHM(base+i*iv);
+    e.classList.toggle('auto', base!==null);
+  }
+  mirrorDrugTimes();
+}
+function mirrorDrugTimes(){ for(let i=0;i<NPER;i++) setVal('dt_'+i, val('t_'+(2*i))); }
+for(let i=0;i<30;i++){ const e=$n('t_'+i); e.addEventListener('input', ()=>{ e.dataset.manual = e.value ? '1' : ''; e.classList.remove('auto'); if(!e.value) fillTimes(); else mirrorDrugTimes(); }); }
+document.getElementById('interval').addEventListener('change', ()=>{ fillTimes(); drawMarks(); });
+
+/* ---------- totals: numeric entries in a row are summed; typing in a total keeps your value ---------- */
+function sumRow(k){
+  const t=$n(k+'_tot'); if(t.dataset.manual==='1') return;
+  let s=0, any=false; for(let i=0;i<NPER;i++){ const x=num(val(k+'_'+i)); if(x!==null){ s+=x; any=true; } }
+  t.value = any ? String(+s.toFixed(2)) : '';
+}
+function sumAll(){ grid.querySelectorAll('tr[data-sum]').forEach(tr=> sumRow(tr.dataset.sum)); balance(); }
+grid.querySelectorAll('tr[data-sum]').forEach(tr=>{
+  const k=tr.dataset.sum, t=$n(k+'_tot');
+  t.addEventListener('input', ()=>{ t.dataset.manual = t.value ? '1' : ''; if(!t.value) sumRow(k); balance(); });
+});
+function balance(){
+  let tin=0, tout=0, any=false;
+  for(let r=0;r<NIN;r++){ const x=num(val('i'+r+'_tot')); if(x!==null){ tin+=x; any=true; } }
+  for(const k of ['ob','ox','ou']){ const x=num(val(k+'_tot')); if(x!==null){ tout+=x; any=true; } }
+  document.getElementById('stat-bal').innerHTML = any ? `In <b>${tin}</b> · Out <b>${tout}</b> · Balance <b>${tin-tout>=0?'+':''}${tin-tout}</b> mL` : '';
+}
+
+/* ---------- plot: points stored in grid units ---------- */
+// x: cells from the left edge of column 0, snapped to thirds; x = -1 means the Pre-Ø column
+let pts = [];       // {k:'sbp'|'dbp'|'hr'|'ev', x, v, n?}  ·  comments: {k:'cm', mx, my, text} in mm
+let history = [];
+let mode = 'sbp';
+const pushHist = () => { history.push(JSON.stringify(pts)); if(history.length>200) history.shift(); };
+function undo(){ if(!history.length) return; pts = JSON.parse(history.pop()); drawMarks(); }
+
+const xToMM = x => x<0 ? C2/2 : C2 + x*CW;
+const vToMM = v => (VTOP - v)/VSTEP*PH;
+function sym(k, x, v, g, extra={}){
+  const X=xToMM(x), clipped = v>VTOP || v<VTOP-NROW*VSTEP, Y=Math.max(0, Math.min(PHT, vToMM(v)));
+  if(k==='sbp') el('path',{d:`M${X-1.1} ${Y-1.7} L${X} ${Y} L${X+1.1} ${Y-1.7}`,class:'sbp',...extra},g);
+  else if(k==='dbp') el('path',{d:`M${X-1.1} ${Y+1.7} L${X} ${Y} L${X+1.1} ${Y+1.7}`,class:'dbp',...extra},g);
+  else if(k==='hr') el('circle',{cx:X,cy:Y,r:.75,class:'hr',...extra},g);
+  else if(k==='map') el('path',{d:`M${X-.8} ${Y-.8} L${X+.8} ${Y+.8} M${X-.8} ${Y+.8} L${X+.8} ${Y-.8}`,class:'map',...extra},g);
+  if(clipped && k!=='ev'){ const c=el('g',{class:'clip'},g); const t=el('text',{x:X+1.3,y:Y<1?2.6:Y-.6},c); t.textContent=(v>VTOP?'↑':'↓')+v; }
+}
+function drawMarks(){
+  layer.replaceChildren();
+  const byK = k => pts.filter(p=>p.k===k).sort((a,b)=>a.x-b.x);
+  // SBP–DBP connector at the same time
+  for(const s of byK('sbp')){ const d=pts.find(p=>p.k==='dbp'&&p.x===s.x); if(d) el('line',{x1:xToMM(s.x),x2:xToMM(s.x),y1:Math.max(0,vToMM(s.v)),y2:Math.min(PHT,vToMM(d.v)),class:'bpl'},layer); }
+  // faint HR trend line (intra-op only)
+  const hr = byK('hr').filter(p=>p.x>=0);
+  if(hr.length>1) el('polyline',{points:hr.map(p=>xToMM(p.x)+','+Math.max(0,Math.min(PHT,vToMM(p.v)))).join(' '),class:'hrl'},layer);
+  for(const p of pts){
+    if(p.k==='ev'){
+      const g=el('g',{class:'ev'},layer), X=xToMM(p.x);
+      el('line',{x1:X,x2:X,y1:3.2,y2:PHT},g); el('circle',{cx:X,cy:1.7,r:1.45},g);
+      const t=el('text',{x:X,y:1.8},g); t.textContent=p.n;
+    } else if(p.k!=='cm') sym(p.k, p.x, p.v, layer, {'data-i':pts.indexOf(p)});
+  }
+  drawComments();
+  refreshStats();
+}
+function drawComments(){
+  cmLayer.replaceChildren();
+  pts.forEach((p,i)=>{
+    if(p.k!=='cm' || !p.text) return;
+    const g=el('g',{class:'cm','data-i':i},cmLayer);
+    const r=el('rect',{x:p.mx,y:p.my-1.9,height:3.8,width:1,rx:.4},g);
+    const t=el('text',{x:p.mx+.7,y:p.my},g); t.textContent=p.text;
+    let w; try{ w=t.getComputedTextLength(); }catch(e){ w=0; } if(!w) w=p.text.length*1.55;
+    r.setAttribute('width', w+1.4);
+  });
+}
+
+function svgPoint(evt){
+  const r=svg.getBoundingClientRect();
+  return { x:(evt.clientX-r.left)/r.width*PW, y:(evt.clientY-r.top)/r.height*PHT };
+}
+function snap(evt){
+  const p=svgPoint(evt);
+  let x = p.x < C2 ? -1 : Math.max(0, Math.min(NCELL, Math.round((p.x-C2)/CW*3)/3));
+  const raw = VTOP - p.y/PH*VSTEP;
+  const v = Math.round(raw/5)*5;
+  return {x: +x.toFixed(4), v, raw};
+}
+const timeAt = x => { const b=timeBase(); return (b===null||x<0) ? (x<0?'Pre-Ø':'') : fmtHM(b + x*intervalMin()); };
+
+svg.addEventListener('mousemove', evt=>{
+  if(document.body.classList.contains('blank')) return;
+  const s=snap(evt); ghost.replaceChildren();
+  const tip=document.getElementById('tip');
+  if(mode==='cm' || drag){
+    const onCm = evt.target.closest && evt.target.closest('.cm');
+    tip.textContent = onCm ? 'click to edit · drag to move' : 'click to add a comment';
+    tip.style.display='block'; tip.style.left=(evt.clientX+14)+'px'; tip.style.top=(evt.clientY+12)+'px';
+    return;
+  }
+  if(mode==='erase' || mode==='ev'){
+    const X=xToMM(s.x); el('line',{x1:X,x2:X,y1:0,y2:PHT,stroke:mode==='ev'?'#7a4510':'#c00','stroke-width':.25},ghost);
+  } else sym(mode, s.x, s.v, ghost);
+  const t = timeAt(s.x);
+  tip.textContent = (t?t+' · ':'') + (mode==='erase' ? 'click a mark to erase' : mode==='ev' ? 'add event' : `${mode.toUpperCase()} ${s.v}`);
+  tip.style.display='block'; tip.style.left=(evt.clientX+14)+'px'; tip.style.top=(evt.clientY+12)+'px';
+});
+svg.addEventListener('mouseleave', ()=>{ ghost.replaceChildren(); document.getElementById('tip').style.display='none'; });
+svg.addEventListener('click', evt=>{
+  if(document.body.classList.contains('blank')) return;
+  if(suppressClick){ suppressClick=false; return; }
+  const s=snap(evt);
+  if(mode==='cm'){ const p=svgPoint(evt); openEditor(null, p.x, p.y, evt.clientX, evt.clientY); return; }
+  if(mode==='erase'){
+    const c = evt.target.closest && evt.target.closest('.cm');
+    if(c){ pushHist(); pts.splice(+c.dataset.i,1); drawMarks(); return; }
+    // nearest mark within ~2.5 mm
+    const p=svgPoint(evt); let best=-1, bd=2.5;
+    pts.forEach((q,i)=>{ if(q.k==='cm') return; const dy = q.k==='ev' ? 0 : Math.abs(Math.max(0,Math.min(PHT,vToMM(q.v)))-p.y); const d=Math.hypot(xToMM(q.x)-p.x, dy); if(d<bd){ bd=d; best=i; } });
+    if(best>=0){ pushHist(); pts.splice(best,1); drawMarks(); }
+    return;
+  }
+  pushHist();
+  if(mode==='ev'){
+    const n = pts.filter(p=>p.k==='ev').reduce((m,p)=>Math.max(m,p.n),0)+1;
+    pts.push({k:'ev', x:s.x, n});
+    const ta=document.getElementById('events'), t=timeAt(s.x);
+    const line = `(${n}) ${t?t+' ':''}— `;
+    ta.value = ta.value ? ta.value.replace(/\s+$/,'')+'  '+line : line;
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  } else {
+    pts = pts.filter(p=> !(p.k===mode && p.x===s.x));   // one value per type per time point
+    pts.push({k:mode, x:s.x, v:s.v});
+  }
+  drawMarks();
+});
+
+function setMode(m){ mode=m; document.body.classList.toggle('cmmode', m==='cm'); document.querySelectorAll('.mode').forEach(b=> b.classList.toggle('on', b.dataset.mode===m)); }
+
+/* ---------- comments on the chart: click to add, click to edit, drag to move ---------- */
+let drag=null, suppressClick=false;
+const cmEdit=document.getElementById('cm-edit');
+let editing=null;   // {i} for an existing comment or {mx,my} for a new one
+function openEditor(i, mx, my, cx, cy){
+  editing = i===null ? {mx,my} : {i};
+  cmEdit.value = i===null ? '' : pts[i].text;
+  cmEdit.style.left=Math.min(cx, window.innerWidth-280)+'px'; cmEdit.style.top=(cy-12)+'px'; cmEdit.style.display='block';
+  cmEdit.focus(); cmEdit.select();
+}
+function closeEditor(save){
+  if(!editing) return;
+  const txt=cmEdit.value.trim(), e=editing; editing=null; cmEdit.style.display='none';
+  if(!save) return;
+  if('i' in e){
+    if(txt===pts[e.i].text) return;
+    pushHist(); if(txt) pts[e.i].text=txt; else pts.splice(e.i,1);
+  } else if(txt){ pushHist(); pts.push({k:'cm', mx:+e.mx.toFixed(2), my:+e.my.toFixed(2), text:txt}); }
+  drawMarks();
+}
+cmEdit.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); closeEditor(true); } else if(e.key==='Escape'){ e.preventDefault(); closeEditor(false); } });
+cmEdit.addEventListener('blur', ()=> closeEditor(true));
+svg.addEventListener('pointerdown', evt=>{
+  if(mode!=='cm' || document.body.classList.contains('blank')) return;
+  const c = evt.target.closest && evt.target.closest('.cm'); if(!c) return;
+  const i=+c.dataset.i, p=svgPoint(evt);
+  drag={i, x0:p.x, y0:p.y, mx:pts[i].mx, my:pts[i].my, moved:false, cx:evt.clientX, cy:evt.clientY};
+  svg.setPointerCapture(evt.pointerId); evt.preventDefault();
+});
+svg.addEventListener('pointermove', evt=>{
+  if(!drag) return;
+  const p=svgPoint(evt), dx=p.x-drag.x0, dy=p.y-drag.y0;
+  if(!drag.moved && Math.hypot(dx,dy) < .6) return;
+  if(!drag.moved){ pushHist(); drag.moved=true; }
+  pts[drag.i].mx = +Math.max(0, Math.min(PW-4, drag.mx+dx)).toFixed(2);
+  pts[drag.i].my = +Math.max(2, Math.min(PHT-2, drag.my+dy)).toFixed(2);
+  drawComments();
+});
+svg.addEventListener('pointerup', evt=>{
+  if(!drag) return;
+  const d=drag; drag=null; suppressClick=true;
+  if(!d.moved) openEditor(d.i, 0, 0, d.cx, d.cy);
+});
+document.querySelectorAll('.mode').forEach(b=> b.addEventListener('click', ()=> setMode(b.dataset.mode)));
+document.addEventListener('keydown', e=>{
+  const tag=(e.target.tagName||'').toLowerCase(); const typing = tag==='input'||tag==='textarea'||tag==='select';
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z' && !typing){ e.preventDefault(); undo(); return; }
+  if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const map={s:'sbp',d:'dbp',h:'hr',m:'map',e:'ev',n:'cm',x:'erase'}; const m=map[e.key.toLowerCase()];
+  if(m) setMode(m);
+});
+
+/* typed reading at a clock time */
+function quickAdd(){
+  const iv=intervalMin(), base=timeBase();
+  if(base===null){ alert('Enter the start time first (top of the chart) so readings can be placed on the time axis.'); return; }
+  const qt=document.getElementById('q-time').value.trim();
+  let t = qt ? parseHM(qt) : (()=>{ const d=new Date(); return Math.round((d.getHours()*60+d.getMinutes())/5)*5; })();
+  if(t===null){ alert('Time should be hh:mm'); return; }
+  let dm = t - base; if(dm < -720) dm += 1440;          // past midnight
+  const x = Math.round(dm/iv*3)/3;
+  if(x<0 || x>NCELL){ alert(`${fmtHM(t)} is outside the chart's time range (${fmtHM(base)} – ${fmtHM(base+NCELL*iv)}).`); return; }
+  const vals = {sbp:num(document.getElementById('q-sbp').value), dbp:num(document.getElementById('q-dbp').value), hr:num(document.getElementById('q-hr').value), map:num(document.getElementById('q-map').value)};
+  if(Object.values(vals).every(v=>v===null)){ alert('Enter at least one value.'); return; }
+  pushHist();
+  for(const [k,v] of Object.entries(vals)){ if(v===null) continue; pts = pts.filter(p=>!(p.k===k && p.x===+x.toFixed(4))); pts.push({k, x:+x.toFixed(4), v:Math.round(v)}); }
+  ['q-time','q-sbp','q-dbp','q-hr','q-map'].forEach(id=> document.getElementById(id).value='');
+  document.getElementById('q-sbp').focus();
+  drawMarks();
+}
+document.querySelectorAll('.plotbar input.q').forEach(i=> i.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); quickAdd(); } }));
+
+/* status at conclusion ← last plotted values */
+document.getElementById('from-chart')?.addEventListener('click', ()=>{
+  const last = k => pts.filter(p=>p.k===k && p.x>=0).sort((a,b)=>b.x-a.x)[0];
+  const s=last('sbp'), d=last('dbp'), h=last('hr');
+  if(s||d) setVal('cBp', (s?s.v:'?')+'/'+(d?d.v:'?'));
+  if(h) setVal('cHr', String(h.v));
+  for(let i=NCELL-1;i>=0;i--){ const v=val('p_sao2_'+i); if(v){ setVal('cSao2', v); const f=val('p_fio2_'+i); if(f) setVal('cFio2', f); break; } }
+});
+
+/* ---------- small checks ---------- */
+function refreshStats(){
+  const s=parseHM(val('startTime')), f=parseHM(val('finishTime'));
+  let txt=''; if(s!==null && f!==null){ let d=f-s; if(d<0) d+=1440; txt=`Duration <b>${Math.floor(d/60)} h ${String(d%60).padStart(2,'0')} min</b>`; }
+  document.getElementById('stat-dur').innerHTML = txt;
+  document.getElementById('tp-warn').textContent = (val('tpIn')===true && val('tpOut')!==true) ? '⚠ still in' : '';
+}
+function refresh(){ syncOpts(); sumAll(); refreshStats(); }
+form.addEventListener('change', refresh);
+form.addEventListener('input', e=>{
+  const n=e.target.name||'';
+  if(n==='startTime') fillTimes();
+  if(/^(d\d+|i\d+|ob|ou)_\d+$/.test(n)) sumAll();
+  if(n==='startTime'||n==='finishTime') refreshStats();
+});
+
+/* ---------- serialise / restore ---------- */
+function snapshot(){
+  const out={};
+  for(const e of form.elements){
+    if(!e.name) continue;
+    if(e.type==='radio'){ if(e.checked) out[e.name]=e.value; else if(!(e.name in out)) out[e.name]=''; }
+    else if(e.type==='checkbox') out[e.name]=e.checked;
+    else out[e.name]=e.value;
+  }
+  out._interval = intervalMin();
+  out._manual = [...form.elements].filter(e=>e.dataset && e.dataset.manual==='1').map(e=>e.name);
+  out._points = JSON.parse(JSON.stringify(pts));
+  return out;
+}
+function clearAll(){
+  form.reset();
+  for(const e of form.elements){ if(e.dataset) e.dataset.manual=''; }
+  pts=[]; history=[];
+  document.getElementById('interval').value='15';
+  fillTimes(); drawMarks();
+}
+function restore(d){
+  clearAll();
+  if(d._interval) document.getElementById('interval').value=String(d._interval);
+  for(const [k,v] of Object.entries(d)){ if(!k.startsWith('_')) setVal(k, v); }
+  (d._manual||[]).forEach(n=>{ const e=$n(n); if(e && e.dataset) e.dataset.manual='1'; });
+  for(let i=0;i<30;i++){ const e=$n('t_'+i); e.classList.toggle('auto', e.dataset.manual!=='1' && !!e.value); }
+  pts = Array.isArray(d._points) ? d._points : [];
+  mirrorDrugTimes(); drawMarks(); refresh();
+}
+function resetForm(){
+  if(!confirm('Clear every field and the plotted chart for the next patient?')) return;
+  clearAll(); setVal('date', todayDMY()); refresh();
+}
+
+/* ---------- blank chart: preview & print, keeping current entries ---------- */
+let held=null;
+function enterBlank(){ if(held) return; held=snapshot(); clearAll(); refresh(); document.body.classList.add('blank'); }
+function leaveBlank(){ if(!held) return; document.body.classList.remove('blank'); restore(held); held=null; }
+function toggleBlankPreview(){
+  const b=document.getElementById('btn-preview');
+  if(held){ leaveBlank(); b.classList.remove('active'); b.textContent='Preview blank'; }
+  else { enterBlank(); b.classList.add('active'); b.textContent='Exit blank preview'; }
+}
+let printingBlank=false;
+function printBlank(noLines){
+  document.body.classList.toggle('nolines', !!noLines);
+  const wasPreview=!!held;
+  if(!wasPreview) enterBlank();
+  printingBlank=!wasPreview;
+  window.print();
+  setTimeout(()=>{ if(printingBlank){ printingBlank=false; leaveBlank(); } document.body.classList.remove('nolines'); }, 0);
+}
+window.addEventListener('afterprint', ()=>{ if(printingBlank){ printingBlank=false; leaveBlank(); } document.body.classList.remove('nolines'); });
+
+/* ---------- JSON export / import ---------- */
+function exportJSON(){
+  const d=snapshot(); d._form='nsh-intraop-a3-b-v1.0'; d._exported=new Date().toISOString();
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='intraop_'+(val('date')||'record').replace(/[^\w-]+/g,'-')+'_'+(val('startTime')||'').replace(':','')+'.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importJSON(input){
+  const f=input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ restore(JSON.parse(r.result)); }catch(err){ alert('Could not read that file: '+err.message); } input.value=''; };
+  r.readAsText(f);
+}
+
+/* ---------- ruled lines for free-text boxes ---------- */
+document.querySelectorAll('textarea.lined').forEach(ta=>{
+  const w=document.createElement('div'); w.className='ltwrap';
+  ta.parentNode.insertBefore(w, ta); w.appendChild(ta);
+  const r=document.createElement('div'); r.className='rules'; r.innerHTML='<div></div>'.repeat(12); w.appendChild(r);
+});
+
+setVal('date', todayDMY());
+fillTimes(); drawMarks(); refresh();
+</script>
+</body>
+</html>
