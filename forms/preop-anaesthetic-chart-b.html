@@ -443,7 +443,7 @@
         <label class="chk"><input type="checkbox" name="plan_rsi">RSI</label>
         <label class="chk"><input type="checkbox" name="plan_gas">Gas ind.</label>
         <label class="chk"><input type="checkbox" name="plan_tiva">TIVA</label>
-        <label class="chk"><input type="checkbox" name="plan_cmac">CMAC</label>
+        <label class="chk" style="margin-left:auto;margin-right:0"><input type="checkbox" name="plan_cmac">CMAC</label>
       </div>
       <div class="line nowrap">
         <span style="width:13mm"></span>
@@ -467,7 +467,8 @@
         <span class="lbl b" style="width:13mm">Other</span>
         <label class="chk"><input type="checkbox" name="plan_peeg">pEEG</label>
         <label class="chk"><input type="checkbox" name="plan_divaccess">Difficult IV access</label>
-        <label class="chk" style="margin-right:0"><input type="checkbox" name="plan_aline">A-line</label>
+        <label class="chk"><input type="checkbox" name="plan_aline">A-line</label>
+        <label class="chk" style="margin-right:0"><input type="checkbox" name="plan_cvc">CVC</label>
       </div>
       <div class="line nowrap planhd"><span class="lbl b">Plan / Reasoning</span></div>
       <textarea class="lined r3" name="planNotes"></textarea>
@@ -475,13 +476,6 @@
     <div class="plancol">
       <div class="cond icu" data-if="dest=ICU">
         <div class="line nowrap"><span class="lbl b" style="width:9mm">ICU</span><span class="f"><label>Time / Date booked</label></span><span class="grow"><input type="text" name="icuBooked"></span></div>
-        <div class="line nowrap icuchk">
-          <label class="chk"><input type="checkbox" name="icu_hfno">HFNO₂</label>
-          <label class="chk"><input type="checkbox" name="icu_intubated">Intubated</label>
-          <label class="chk"><input type="checkbox" name="icu_vaso">Vasopressors</label>
-          <label class="chk"><input type="checkbox" name="icu_aline">A-line</label>
-          <label class="chk" style="margin-right:0"><input type="checkbox" name="icu_cvp">CVC</label>
-        </div>
         <textarea class="lined" name="icuNotes" placeholder="ICU notes / handover"></textarea>
       </div>
       <div class="sigbox">
@@ -558,13 +552,12 @@
         <span class="lbl b" style="width:13mm">Other</span>
         <label class="chk"><input type="checkbox" name="f_plan_peeg">pEEG</label>
         <label class="chk"><input type="checkbox" name="f_plan_divaccess">Difficult IV access</label>
-        <label class="chk" style="margin-right:0"><input type="checkbox" name="f_plan_aline">A-line</label>
+        <label class="chk"><input type="checkbox" name="f_plan_aline">A-line</label>
+        <label class="chk" style="margin-right:0"><input type="checkbox" name="f_plan_cvc">CVC</label>
       </div>
       <div class="cond icu" data-if="f_dest=ICU">
         <div class="line nowrap"><span class="lbl b" style="width:13mm">ICU</span>
-          <label class="chk"><input type="checkbox" name="f_icu_booked">Booked</label>
-          <label class="chk"><input type="checkbox" name="f_icu_cvp">CVC</label>
-          <label class="chk" style="margin-right:0"><input type="checkbox" name="f_icu_vaso">Vasopressors</label>
+          <label class="chk" style="margin-right:0"><input type="checkbox" name="f_icu_booked">Booked</label>
         </div>
         </div>
       </div>
@@ -818,7 +811,7 @@ function importJSON(input){
 function mirrorLabel(){ setVal('b_ptName', val('ptName')); setVal('b_folder', val('folder')); setVal('b_dob', val('dob')); }
 ['ptName','folder','dob'].forEach(n=> $n(n).addEventListener('input', mirrorLabel));
 const PLAN_FIELDS = ['dest','plan_routine','plan_rsi','plan_gas','plan_lma','plan_ett','ettSize','plan_spinal','plan_epidural','plan_cse','plan_sedation',
-  'plan_regional','regionalDetail','plan_cmac','plan_tiva','plan_peeg','plan_divaccess','plan_aline','icu_vaso','icu_cvp'];
+  'plan_regional','regionalDetail','plan_cmac','plan_tiva','plan_peeg','plan_divaccess','plan_aline','plan_cvc'];
 /* notes run on from the left-hand box into the full-width lines below */
 (function(){
   const a=document.getElementById('clinNotes'), b=document.getElementById('clinNotes2');
