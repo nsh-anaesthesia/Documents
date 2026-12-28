@@ -95,6 +95,7 @@
   .boxes > div + div{border-left:var(--heavy);}
   .bt{font-weight:700;font-size:11.5px;margin-right:2mm;white-space:nowrap;}
   .bl{display:flex;align-items:baseline;height:4.4mm;white-space:nowrap;}
+  .boxes .bl input[type=text]{height:3.7mm;}
   .bl > .k{color:var(--ink);font-size:11px;margin-right:1.5mm;white-space:nowrap;}
   .stat2{display:grid;grid-template-columns:1.1fr 1fr;column-gap:2.5mm;}
   .qf{font-size:9.5px;padding:0 6px;margin-left:1.5mm;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:9px;cursor:pointer;line-height:3.6mm;}
@@ -377,6 +378,15 @@ const grid = document.getElementById('grid');
   grid.innerHTML = h;
 })();
 
+
+/* ---------- keep the vitals grid in line with the column borders above it ---------- */
+function alignPlot(){
+  const svgEl=document.getElementById('plot'); svgEl.style.marginLeft='0px';
+  const ref=document.querySelector('input[name=p_fio2_0]').closest('td');   // first time column, row above the chart
+  const sr=svgEl.getBoundingClientRect(); if(!sr.width) return;
+  const off = ref.getBoundingClientRect().left - (sr.left + C2*sr.width/PW);
+  if(Math.abs(off) < 3) svgEl.style.marginLeft = off.toFixed(2)+'px';
+}
 
 /* ---------- static plot grid ---------- */
 const svg = document.getElementById('plot');
@@ -737,6 +747,7 @@ document.querySelectorAll('textarea.lined').forEach(ta=>{
 
 setVal('date', todayDMY());
 fillTimes(); drawMarks(); refresh();
+alignPlot(); window.addEventListener('resize', alignPlot); window.addEventListener('beforeprint', alignPlot);
 </script>
 </body>
 </html>
