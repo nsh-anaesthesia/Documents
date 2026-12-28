@@ -271,7 +271,7 @@
       </div>
     </div>
     <div>
-      <div class="stitle">Anaesthetist's assessment / plan</div>
+      <div class="stitle">Anaesthetist's Assessment / Plan</div>
       <div class="line"><span class="lbl b" style="width:20mm">ASA</span>
         <span class="opts" data-group="asa">
           <label class="opt"><input type="radio" name="asa" value="I">I</label><label class="opt"><input type="radio" name="asa" value="II">II</label><label class="opt"><input type="radio" name="asa" value="III">III</label><label class="opt"><input type="radio" name="asa" value="IV">IV</label><label class="opt"><input type="radio" name="asa" value="V">V</label>
@@ -314,7 +314,7 @@
         </datalist>
       </div>
       <div>
-        <div class="line nowrap"><span class="f"><label>Previous anaesthesia</label></span><span class="grow"><input type="text" name="prevAnaes"></span></div>
+        <div class="line nowrap"><span class="f"><label>Previous Anaesthesia</label></span><span class="grow"><input type="text" name="prevAnaes"></span></div>
         <div class="line nowrap"><span class="grow"><input type="text" name="prevAnaes2"></span></div>
         <div class="line nowrap"><span class="grow"><input type="text" name="prevAnaes3"></span></div>
         <div class="line" style="margin-top:.8mm"><label class="chk"><input type="checkbox" name="ponv">PONV</label><label class="chk"><input type="checkbox" name="severePain">Severe pain</label><label class="chk"><input type="checkbox" name="prevDiffAirway">Difficult airway</label><label class="chk"><input type="checkbox" name="prevDiffIV">Difficult IV</label><label class="chk"><input type="checkbox" name="prevIcu">ICU</label></div>
@@ -469,12 +469,12 @@
         <label class="chk"><input type="checkbox" name="plan_divaccess">Difficult IV access</label>
         <label class="chk" style="margin-right:0"><input type="checkbox" name="plan_aline">A-line</label>
       </div>
-      <div class="line nowrap planhd"><span class="lbl b">Plan / reasoning</span></div>
+      <div class="line nowrap planhd"><span class="lbl b">Plan / Reasoning</span></div>
       <textarea class="lined r3" name="planNotes"></textarea>
     </div>
     <div class="plancol">
       <div class="cond icu" data-if="dest=ICU">
-        <div class="line nowrap"><span class="lbl b" style="width:9mm">ICU</span><span class="f"><label>Time / date booked</label></span><span class="grow"><input type="text" name="icuBooked"></span></div>
+        <div class="line nowrap"><span class="lbl b" style="width:9mm">ICU</span><span class="f"><label>Time / Date booked</label></span><span class="grow"><input type="text" name="icuBooked"></span></div>
         <div class="line nowrap icuchk">
           <label class="chk"><input type="checkbox" name="icu_hfno">HFNO₂</label>
           <label class="chk"><input type="checkbox" name="icu_intubated">Intubated</label>
@@ -486,7 +486,7 @@
       </div>
       <div class="sigbox">
         <div class="sigspace"></div>
-        <div class="line" style="justify-content:space-between"><span class="sub">Anaesthetist signature &amp; stamp</span>
+        <div class="line" style="justify-content:space-between"><span class="sub">Anaesthetist Signature &amp; Stamp</span>
           <span class="f" style="margin:0"><label>Date</label><input type="text" name="signDate" class="date" style="width:19mm" placeholder="dd/mm/yyyy"></span></div>
         <div class="line nowrap"><span class="f"><label>Name</label></span><span class="grow"><input type="text" name="anaesName"></span></div>
         <div class="line nowrap"><span class="f"><label>MP No.</label></span><span class="grow"><input type="text" name="mpNo"></span></div>
@@ -517,11 +517,11 @@
   <div class="block backtop">
     <div class="toprow">
       <div class="notescol">
-        <div class="line"><span class="stitle">Additional notes, comments &amp; reviews</span><span class="sub">— date, time &amp; sign each entry</span></div>
+        <div class="line"><span class="stitle">Additional notes, comments &amp; reviews</span><span class="sub">— Date, Time &amp; Sign each entry</span></div>
         <textarea class="lined" name="clinNotes" id="clinNotes"></textarea>
       </div>
       <div class="plancol">
-      <div class="finalhd"><span class="stitle">Final anaesthetic plan</span><span class="sub">(after review / optimisation)</span>
+      <div class="finalhd"><span class="stitle">Final Anaesthetic Plan</span><span class="sub">(After review / optimisation)</span>
         <button type="button" class="qf e-only" id="copy-plan" title="Copy post-op destination, GA / neuraxial / other and ICU entries from page 1">Copy from p.1</button></div>
       <div class="line"><span class="lbl b" style="width:17mm">Outcome</span>
         <span class="opts"><label class="opt"><input type="radio" name="f_outcome" value="Proceed">Proceed</label><label class="opt"><input type="radio" name="f_outcome" value="Cancel">Cancel</label></span></div>
@@ -533,6 +533,11 @@
         <label class="chk"><input type="checkbox" name="f_plan_routine">ESI</label>
         <label class="chk"><input type="checkbox" name="f_plan_rsi">RSI</label>
         <label class="chk"><input type="checkbox" name="f_plan_gas">Gas ind.</label>
+        <label class="chk"><input type="checkbox" name="f_plan_tiva">TIVA</label>
+        <label class="chk"><input type="checkbox" name="f_plan_cmac">CMAC</label>
+      </div>
+      <div class="line nowrap">
+        <span style="width:13mm"></span>
         <label class="chk"><input type="checkbox" name="f_plan_lma">LMA</label>
         <label class="chk" style="margin-right:1mm"><input type="checkbox" name="f_plan_ett">ETT</label>
         <span class="grow"><input type="text" name="f_ettSize"></span>
@@ -551,19 +556,15 @@
       </div>
       <div class="line nowrap">
         <span class="lbl b" style="width:13mm">Other</span>
-        <label class="chk"><input type="checkbox" name="f_plan_cmac">CMAC</label>
-        <label class="chk"><input type="checkbox" name="f_plan_tiva">TIVA</label>
         <label class="chk"><input type="checkbox" name="f_plan_peeg">pEEG</label>
-        <label class="chk" style="margin-right:0"><input type="checkbox" name="f_plan_divaccess">Difficult IV access</label>
+        <label class="chk"><input type="checkbox" name="f_plan_divaccess">Difficult IV access</label>
+        <label class="chk" style="margin-right:0"><input type="checkbox" name="f_plan_aline">A-line</label>
       </div>
       <div class="cond icu" data-if="f_dest=ICU">
-        <div class="line nowrap"><span class="lbl b" style="width:9mm">ICU</span><span class="f"><label>Time / date booked</label></span><span class="grow"><input type="text" name="f_icuBooked"></span></div>
-        <div class="line nowrap icuchk">
-          <label class="chk"><input type="checkbox" name="f_icu_hfno">HFNO₂</label>
-          <label class="chk"><input type="checkbox" name="f_icu_intubated">Intubated</label>
-          <label class="chk"><input type="checkbox" name="f_icu_vaso">Vasopressors</label>
-          <label class="chk"><input type="checkbox" name="f_icu_aline">A-line</label>
-          <label class="chk" style="margin-right:0"><input type="checkbox" name="f_icu_cvp">CVC</label>
+        <div class="line nowrap"><span class="lbl b" style="width:13mm">ICU</span>
+          <label class="chk"><input type="checkbox" name="f_icu_booked">Booked</label>
+          <label class="chk"><input type="checkbox" name="f_icu_cvp">CVC</label>
+          <label class="chk" style="margin-right:0"><input type="checkbox" name="f_icu_vaso">Vasopressors</label>
         </div>
         </div>
       </div>
@@ -577,7 +578,7 @@
       </div>
       <div>
         <div class="sigspace"></div>
-        <div class="line" style="justify-content:space-between"><span class="sub">Final plan — anaesthetist signature &amp; stamp</span>
+        <div class="line" style="justify-content:space-between"><span class="sub">Final plan — Anaesthetist Signature &amp; Stamp</span>
           <span class="f" style="margin:0"><label>Date</label><input type="text" name="f_signDate" class="date" style="width:19mm" placeholder="dd/mm/yyyy"></span></div>
       </div>
     </div>
@@ -629,7 +630,7 @@
     </div>
   </div>
 
-  <div class="footer" style="margin-top:auto;padding-top:1mm"><span>Date, time &amp; sign every entry.</span><span>NSH Pre-op Anaesthetic Assessment · Version B · v1.0 (Dec 2026) · Page 2 of 2</span></div>
+  <div class="footer" style="margin-top:auto;padding-top:1mm"><span></span><span>NSH Pre-op Anaesthetic Assessment · Version B · v1.0 (Dec 2026) · Page 2 of 2</span></div>
 </div>
 
 </form>
@@ -817,7 +818,7 @@ function importJSON(input){
 function mirrorLabel(){ setVal('b_ptName', val('ptName')); setVal('b_folder', val('folder')); setVal('b_dob', val('dob')); }
 ['ptName','folder','dob'].forEach(n=> $n(n).addEventListener('input', mirrorLabel));
 const PLAN_FIELDS = ['dest','plan_routine','plan_rsi','plan_gas','plan_lma','plan_ett','ettSize','plan_spinal','plan_epidural','plan_cse','plan_sedation',
-  'plan_regional','regionalDetail','plan_cmac','plan_tiva','plan_peeg','plan_divaccess','icuBooked','icu_hfno','icu_intubated','icu_vaso','icu_aline','icu_cvp'];
+  'plan_regional','regionalDetail','plan_cmac','plan_tiva','plan_peeg','plan_divaccess','plan_aline','icu_vaso','icu_cvp'];
 /* notes run on from the left-hand box into the full-width lines below */
 (function(){
   const a=document.getElementById('clinNotes'), b=document.getElementById('clinNotes2');
@@ -836,6 +837,7 @@ const PLAN_FIELDS = ['dest','plan_routine','plan_rsi','plan_gas','plan_lma','pla
 })();
 document.getElementById('copy-plan').addEventListener('click', ()=>{
   PLAN_FIELDS.forEach(n=> setVal('f_'+n, val(n)));
+  setVal('f_icu_booked', !!val('icuBooked'));
   if(val('outcome')==='Proceed') setVal('f_outcome','Proceed');
   refresh();
 });
