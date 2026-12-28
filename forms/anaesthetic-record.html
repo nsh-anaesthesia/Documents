@@ -256,10 +256,8 @@
   <div class="boxes">
     <div>
       <div class="bl" style="justify-content:space-between"><span class="bt">Technique</span>
-        <span><span class="k" style="font-weight:700">O₂ +</span>
-          <span class="opts"><label class="opt"><input type="radio" name="gas" value="Air">Air</label><span class="slash">/</span><label class="opt"><input type="radio" name="gas" value="N2O">N₂O</label></span></span></div>
-      <div class="bl" style="justify-content:flex-end"><label class="chk"><input type="checkbox" name="eyes">Eyes</label><label class="chk" style="margin-right:0"><input type="checkbox" name="ppp" title="Pressure point protection">PPP</label></div>
-      <textarea class="lined r3" name="technique"></textarea>
+        <span><label class="chk"><input type="checkbox" name="eyes">Eyes</label><label class="chk" style="margin-right:0"><input type="checkbox" name="ppp" title="Pressure point protection">PPP</label></span></div>
+      <textarea class="lined r4" name="technique"></textarea>
     </div>
     <div>
       <div class="bl"><span class="bt">Vascular access</span></div>
@@ -274,7 +272,7 @@
       <div class="bl"><span class="opts"><label class="opt"><input type="radio" name="awDevice" value="ETT">ETT</label><span class="slash">/</span><label class="opt"><input type="radio" name="awDevice" value="LMA">LMA</label></span>
         <span class="grow" style="margin-left:1.5mm"><input type="text" name="awSize" placeholder="size, cuff, depth"></span></div>
       <div class="bl"><span class="k">Laryngoscopy</span><span class="grow"><input type="text" name="laryngoscopy" placeholder="CL grade, blade / device"></span></div>
-      <div class="bl"><span class="k">Air entry</span><label class="chk" style="margin-right:1.5mm"><input type="checkbox" name="airEntry5pt">5-Point / Bilateral</label><span class="grow"><input type="text" name="airEntry"></span></div>
+      <div class="bl"><span class="k">Air entry</span><label class="chk" style="margin-right:1.5mm"><input type="checkbox" name="airEntry5pt">5-Point</label><span class="grow"><input type="text" name="airEntry"></span></div>
       <div class="bl"><span class="k">Cuff</span><input type="text" name="cuffP" class="s"><span class="unit lbl" style="margin-left:1mm">cmH₂O</span><span class="k" style="margin-left:5mm">Depth</span><input type="text" name="ettDepth" class="s"><span class="unit lbl" style="margin-left:1mm">cm</span></div>
     </div>
     <div>
@@ -345,12 +343,12 @@ const grid = document.getElementById('grid');
   P.forEach(([k,a],i)=>{ h += `<tr class="${i===P.length-1?'hb':''}"><th colspan="2">${a}</th>${cells('p_'+k)}<td></td></tr>`; });
 
   // TIME row
-  h += '<tr class="ht hb"><td style="border-right:var(--heavy)"></td><td class="time">TIME→</td>';
+  h += '<tr class="ht hb"><td colspan="2" class="time">TIME→</td>';
   for(let i=0;i<30;i++) h += `<td class="${i%2===0?'hk':''}"><input type="text" name="t_${i}"></td>`;
-  h += '<td class="hk time" style="text-align:right;padding-right:.4mm">←TIME</td><td></td></tr>';
+  h += '<td colspan="2" class="hk time" style="text-align:right;padding-right:.6mm">←TIME</td></tr>';
 
   // plot row
-  const scale = () => { let s=''; for(let v=VTOP; v>=20; v-=20){ const y=(VTOP-v)/VSTEP*PH; s += `<span class="${v%100===0?'b':''}" style="top:${y}mm">${v}</span>`; } return s; };
+  const scale = () => { let s=''; for(let v=VTOP-20; v>=20; v-=20){ const y=(VTOP-v)/VSTEP*PH; s += `<span class="${v%100===0?'b':''}" style="top:${y}mm">${v}</span>`; } return s; };
   h += `<tr class="ht"><td class="scale" style="height:${PHT}mm;border-right:var(--heavy)">${scale()}</td>`;
   h += `<td class="plotcell" colspan="${NCELL+1}"><svg id="plot" width="${PW}mm" height="${PHT}mm" viewBox="0 0 ${PW} ${PHT}"></svg></td>`;
   h += `<td class="scale" style="border-left:var(--heavy)">${scale()}</td></tr>`;
