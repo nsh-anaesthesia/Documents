@@ -184,7 +184,7 @@
   .backtop .sigspace{height:calc(var(--lh)*2);margin-bottom:0;}
   /* status at conclusion + comments / difficulties (Version B: moved here from the intra-op record) */
   .gasblock{margin-bottom:0;flex:1 1 auto;display:flex;flex-direction:column;}
-  .concl{flex:1 1 auto;display:grid;grid-template-columns:78mm 1fr;border-top:1px solid var(--line);}
+  .concl{flex:1 1 auto;display:grid;grid-template-columns:45% 55%;border-top:1px solid var(--line);}
   .concl > div{padding:.9mm 2mm;display:flex;flex-direction:column;}
   .concl > div + div{border-left:1px solid var(--line);}
   .concl .line{height:var(--lh);margin:0;align-items:flex-end;flex-wrap:nowrap;}
@@ -442,13 +442,14 @@
         <label class="chk"><input type="checkbox" name="plan_routine">ESI</label>
         <label class="chk"><input type="checkbox" name="plan_rsi">RSI</label>
         <label class="chk"><input type="checkbox" name="plan_gas">Gas ind.</label>
+        <label class="chk"><input type="checkbox" name="plan_tiva">TIVA</label>
+        <label class="chk"><input type="checkbox" name="plan_cmac">CMAC</label>
       </div>
       <div class="line nowrap">
         <span style="width:13mm"></span>
         <label class="chk"><input type="checkbox" name="plan_lma">LMA</label>
         <label class="chk" style="margin-right:1mm"><input type="checkbox" name="plan_ett">ETT</label>
-        <input type="text" name="ettSize" style="width:22mm;margin-right:2.2mm">
-        <label class="chk"><input type="checkbox" name="plan_cmac">CMAC</label>
+        <span class="grow"><input type="text" name="ettSize"></span>
       </div>
       <div class="line nowrap">
         <span class="lbl b" style="width:13mm">N/axial</span>
@@ -464,7 +465,6 @@
       </div>
       <div class="line">
         <span class="lbl b" style="width:13mm">Other</span>
-        <label class="chk"><input type="checkbox" name="plan_tiva">TIVA</label>
         <label class="chk"><input type="checkbox" name="plan_peeg">pEEG</label>
         <label class="chk"><input type="checkbox" name="plan_divaccess">Difficult IV access</label>
         <label class="chk" style="margin-right:0"><input type="checkbox" name="plan_aline">A-line</label>
