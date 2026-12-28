@@ -140,7 +140,7 @@
   .warn{color:#b5651d;font-size:9.5px;}
   ::placeholder{color:#b4b4b4;}
   /* anaesthetic plan (page 1): roomier checkbox rows, left and ICU columns */
-  .planblock > div:first-child > .line:nth-child(-n+4){margin:.8mm 0;}
+  .planblock > div:first-child > .line:nth-child(-n+5){margin:.8mm 0;}
   .planblock .icu > .line{margin:.8mm 0;}
   .planblock > div:first-child{display:flex;flex-direction:column;}
   .planblock > div:first-child > .line.planhd{margin-top:auto;padding-top:.6mm;}
@@ -317,7 +317,7 @@
         <div class="line nowrap"><span class="f"><label>Previous anaesthesia</label></span><span class="grow"><input type="text" name="prevAnaes"></span></div>
         <div class="line nowrap"><span class="grow"><input type="text" name="prevAnaes2"></span></div>
         <div class="line nowrap"><span class="grow"><input type="text" name="prevAnaes3"></span></div>
-        <div class="line" style="margin-top:.8mm"><label class="chk"><input type="checkbox" name="ponv">PONV</label><label class="chk"><input type="checkbox" name="severePain">Severe pain</label><label class="chk"><input type="checkbox" name="prevDiffAirway">Difficult airway</label><label class="chk"><input type="checkbox" name="prevDiffIV">Difficult IV</label></div>
+        <div class="line" style="margin-top:.8mm"><label class="chk"><input type="checkbox" name="ponv">PONV</label><label class="chk"><input type="checkbox" name="severePain">Severe pain</label><label class="chk"><input type="checkbox" name="prevDiffAirway">Difficult airway</label><label class="chk"><input type="checkbox" name="prevDiffIV">Difficult IV</label><label class="chk"><input type="checkbox" name="prevIcu">ICU</label></div>
       </div>
     </div>
     <div class="cols rowline" style="grid-template-columns:62mm 1fr;">
@@ -439,12 +439,16 @@
     <div>
       <div class="line nowrap">
         <span class="lbl b" style="width:13mm">GA</span>
-        <label class="chk"><input type="checkbox" name="plan_routine">Routine</label>
+        <label class="chk"><input type="checkbox" name="plan_routine">ESI</label>
         <label class="chk"><input type="checkbox" name="plan_rsi">RSI</label>
         <label class="chk"><input type="checkbox" name="plan_gas">Gas ind.</label>
+      </div>
+      <div class="line nowrap">
+        <span style="width:13mm"></span>
         <label class="chk"><input type="checkbox" name="plan_lma">LMA</label>
         <label class="chk" style="margin-right:1mm"><input type="checkbox" name="plan_ett">ETT</label>
-        <span class="grow"><input type="text" name="ettSize"></span>
+        <input type="text" name="ettSize" style="width:22mm;margin-right:2.2mm">
+        <label class="chk"><input type="checkbox" name="plan_cmac">CMAC</label>
       </div>
       <div class="line nowrap">
         <span class="lbl b" style="width:13mm">N/axial</span>
@@ -460,13 +464,13 @@
       </div>
       <div class="line">
         <span class="lbl b" style="width:13mm">Other</span>
-        <label class="chk"><input type="checkbox" name="plan_cmac">CMAC</label>
         <label class="chk"><input type="checkbox" name="plan_tiva">TIVA</label>
         <label class="chk"><input type="checkbox" name="plan_peeg">pEEG</label>
-        <label class="chk" style="margin-right:0"><input type="checkbox" name="plan_divaccess">Difficult IV access</label>
+        <label class="chk"><input type="checkbox" name="plan_divaccess">Difficult IV access</label>
+        <label class="chk" style="margin-right:0"><input type="checkbox" name="plan_aline">A-line</label>
       </div>
       <div class="line nowrap planhd"><span class="lbl b">Plan / reasoning</span></div>
-      <textarea class="lined r4" name="planNotes"></textarea>
+      <textarea class="lined r3" name="planNotes"></textarea>
     </div>
     <div class="plancol">
       <div class="cond icu" data-if="dest=ICU">
@@ -526,7 +530,7 @@
         <span class="opts"><label class="opt"><input type="radio" name="f_dest" value="Ward">Ward</label><label class="opt"><input type="radio" name="f_dest" value="ICU">ICU</label></span></div>
       <div class="line nowrap">
         <span class="lbl b" style="width:13mm">GA</span>
-        <label class="chk"><input type="checkbox" name="f_plan_routine">Routine</label>
+        <label class="chk"><input type="checkbox" name="f_plan_routine">ESI</label>
         <label class="chk"><input type="checkbox" name="f_plan_rsi">RSI</label>
         <label class="chk"><input type="checkbox" name="f_plan_gas">Gas ind.</label>
         <label class="chk"><input type="checkbox" name="f_plan_lma">LMA</label>
