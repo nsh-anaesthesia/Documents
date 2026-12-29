@@ -93,7 +93,7 @@
   .banddate .bd{text-align:left;}
   .banddate .bd .opt{line-height:3.6mm;font-weight:400;}
   .banddate .bd input{height:3.6mm;background:transparent;}
-  input.date{width:15mm;}
+  input.date{width:16.5mm;}
   .stitle{font-weight:700;font-size:10.5px;margin-right:1.5mm;}
   .sub{font-size:9px;color:var(--muted);}
 
@@ -246,7 +246,7 @@
       <label>Name:</label><input type="text" name="ptName" class="xl">
       <label>Folder No.:</label><input type="text" name="folder" class="xl">
       <label>Date of Birth:</label>
-      <div class="dobrow"><input type="text" name="dob" class="m" placeholder="dd/mm/yyyy" data-calc>
+      <div class="dobrow"><input type="text" name="dob" class="m" style="width:22mm" placeholder="dd/mm/yyyy" data-calc>
         <span class="lbl">Sex:</span>
         <span class="opts" data-group="sex"><label class="opt"><input type="radio" name="sex" value="M">M</label><label class="opt"><input type="radio" name="sex" value="F">F</label></span>
       </div>
@@ -481,7 +481,7 @@
       <div class="sigbox">
         <div class="sigspace"></div>
         <div class="line" style="justify-content:space-between"><span class="sub">Anaesthetist Signature &amp; Stamp</span>
-          <span class="f" style="margin:0"><label>Date</label><input type="text" name="signDate" class="date" style="width:19mm" placeholder="dd/mm/yyyy"></span></div>
+          <span class="f" style="margin:0"><label>Date</label><input type="text" name="signDate" class="date" style="width:20.9mm" placeholder="dd/mm/yyyy"></span></div>
         <div class="line nowrap"><span class="f"><label>Name</label></span><span class="grow"><input type="text" name="anaesName"></span></div>
         <div class="line nowrap"><span class="f"><label>MP No.</label></span><span class="grow"><input type="text" name="mpNo"></span></div>
       </div>
@@ -502,7 +502,7 @@
     <div class="label-box">
       <label>Name:</label><input type="text" name="b_ptName" class="xl" readonly tabindex="-1" title="Copied from page 1">
       <label>Folder No.:</label><input type="text" name="b_folder" class="xl" readonly tabindex="-1" title="Copied from page 1">
-      <label>Date of Birth:</label><input type="text" name="b_dob" class="m" readonly tabindex="-1" title="Copied from page 1">
+      <label>Date of Birth:</label><input type="text" name="b_dob" class="m" style="width:22mm" readonly tabindex="-1" title="Copied from page 1">
     </div>
   </div>
 
@@ -572,7 +572,7 @@
       <div>
         <div class="sigspace"></div>
         <div class="line" style="justify-content:space-between"><span class="sub">Final plan — Anaesthetist Signature &amp; Stamp</span>
-          <span class="f" style="margin:0"><label>Date</label><input type="text" name="f_signDate" class="date" style="width:19mm" placeholder="dd/mm/yyyy"></span></div>
+          <span class="f" style="margin:0"><label>Date</label><input type="text" name="f_signDate" class="date" style="width:20.9mm" placeholder="dd/mm/yyyy"></span></div>
       </div>
     </div>
   </div>
@@ -603,22 +603,21 @@
     </table>
     <div class="concl">
       <div class="cstat">
-        <div class="line"><span class="stitle">Status at conclusion</span></div>
+        <div class="line"><span class="stitle">Status at Conclusion</span></div>
         <div class="stat2">
           <div class="line"><span class="k">HR</span><span class="grow"><input type="text" name="cHr"></span></div>
-          <div class="line"><span class="k">LOC</span><span class="grow"><input type="text" name="cLoc"></span></div>
           <div class="line"><span class="k">BP</span><span class="grow"><input type="text" name="cBp"></span></div>
-          <div class="line"><span class="k">Resp</span><span class="grow"><input type="text" name="cResp"></span></div>
         </div>
+        <div class="line"><span class="k">LOC</span><label class="chk"><input type="checkbox" name="cLocAwake">Awake</label><label class="chk"><input type="checkbox" name="cLocRousable">Rousable</label></div>
+        <div class="line"><span class="k">Resp</span><label class="chk"><input type="checkbox" name="cRespDeep">Deep breaths &amp; cough freely</label></div>
         <div class="line"><span class="k">S<sub>a</sub>O₂</span><input type="text" name="cSao2" class="xs" style="width:10mm"><span class="lbl" style="margin:0 .6mm 0 1.5mm">(F<sub>i</sub>O₂ =</span><input type="text" name="cFio2" class="xs" style="width:10mm"><span class="lbl">)</span></div>
         <div class="line"><span class="k">Notes</span><span class="grow"><input type="text" name="cNotes"></span></div>
-        <div class="line"><span class="grow"><input type="text" name="cNotes2"></span></div>
       </div>
       <div class="ccom">
         <div class="line"><span class="stitle">Comments / Difficulties</span></div>
         <textarea class="lined" name="comments"></textarea>
         <div class="sigl"><span class="lbl">Signature:</span><span class="sigline"></span>
-          <span class="f" style="margin:0"><label>Date</label><input type="text" name="signDate" class="date" style="width:19mm" placeholder="dd/mm/yyyy"></span></div>
+          <span class="f" style="margin:0"><label>Date</label><input type="text" name="signDate" class="date" style="width:20.9mm" placeholder="dd/mm/yyyy"></span></div>
       </div>
     </div>
   </div>

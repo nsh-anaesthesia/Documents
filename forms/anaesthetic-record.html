@@ -276,17 +276,15 @@
       <div class="bl"><span class="k">Cuff</span><input type="text" name="cuffP" class="s"><span class="unit lbl" style="margin-left:1mm">cmH₂O</span><span class="k" style="margin-left:5mm">Depth</span><input type="text" name="ettDepth" class="s"><span class="unit lbl" style="margin-left:1mm">cm</span></div>
     </div>
     <div>
-      <div class="bl"><span class="bt">Status at conclusion</span>
+      <div class="bl"><span class="bt">Status at Conclusion</span>
         <button type="button" class="qf e-only" id="from-chart" title="Fill BP and HR from the last plotted values, SaO₂ from the last SaO₂ entry">From chart</button></div>
       <div class="stat2">
         <div class="bl"><span class="k">HR</span><span class="grow"><input type="text" name="cHr"></span></div>
-        <div class="bl"><span class="k">LOC</span><span class="grow"><input type="text" name="cLoc"></span></div>
         <div class="bl"><span class="k">BP</span><span class="grow"><input type="text" name="cBp"></span></div>
-        <div class="bl"><span class="k">Resp</span><span class="grow"><input type="text" name="cResp"></span></div>
-        <div class="bl"><span class="k">S<sub>a</sub>O₂</span><input type="text" name="cSao2" class="xs" style="width:8mm"><span class="lbl" style="margin:0 .6mm 0 1.2mm">(F<sub>i</sub>O₂ =</span><input type="text" name="cFio2" class="xs" style="width:8mm"><span class="lbl">)</span></div>
-        <div class="bl"></div>
       </div>
-      <div class="bl"><span class="k">Notes</span><span class="grow"><input type="text" name="cNotes"></span></div>
+      <div class="bl"><span class="k">LOC</span><label class="chk"><input type="checkbox" name="cLocAwake">Awake</label><label class="chk"><input type="checkbox" name="cLocRousable">Rousable</label></div>
+      <div class="bl"><span class="k">Resp</span><label class="chk"><input type="checkbox" name="cRespDeep">Deep breaths &amp; cough freely</label></div>
+      <div class="bl"><span class="k">S<sub>a</sub>O₂</span><input type="text" name="cSao2" class="xs" style="width:8mm"><span class="lbl" style="margin:0 .6mm 0 1.2mm">(F<sub>i</sub>O₂ =</span><input type="text" name="cFio2" class="xs" style="width:8mm"><span class="lbl" style="margin-right:2.5mm">)</span><span class="k">Notes</span><span class="grow"><input type="text" name="cNotes"></span></div>
     </div>
     <div>
       <div class="bt">Comments / Difficulties</div>
