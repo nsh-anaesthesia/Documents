@@ -604,14 +604,15 @@
     <div class="concl">
       <div class="cstat">
         <div class="line"><span class="stitle">Status at Conclusion</span></div>
-        <div class="stat2">
+        <div class="stat2" style="grid-template-columns:30mm 1fr">
           <div class="line"><span class="k">HR</span><span class="grow"><input type="text" name="cHr"></span></div>
+          <div class="line"><span class="k">LOC</span><label class="chk"><input type="checkbox" name="cLocAwake">Awake</label><label class="chk"><input type="checkbox" name="cLocRousable">Rousable</label></div>
           <div class="line"><span class="k">BP</span><span class="grow"><input type="text" name="cBp"></span></div>
+          <div class="line"><span class="k">Resp</span><label class="chk" style="margin-right:0"><input type="checkbox" name="cRespDeep">Deep breaths &amp; cough freely</label></div>
         </div>
-        <div class="line"><span class="k">LOC</span><label class="chk"><input type="checkbox" name="cLocAwake">Awake</label><label class="chk"><input type="checkbox" name="cLocRousable">Rousable</label></div>
-        <div class="line"><span class="k">Resp</span><label class="chk"><input type="checkbox" name="cRespDeep">Deep breaths &amp; cough freely</label></div>
         <div class="line"><span class="k">S<sub>a</sub>O₂</span><input type="text" name="cSao2" class="xs" style="width:10mm"><span class="lbl" style="margin:0 .6mm 0 1.5mm">(F<sub>i</sub>O₂ =</span><input type="text" name="cFio2" class="xs" style="width:10mm"><span class="lbl">)</span></div>
         <div class="line"><span class="k">Notes</span><span class="grow"><input type="text" name="cNotes"></span></div>
+        <div class="line"><span class="grow"><input type="text" name="cNotes2"></span></div>
       </div>
       <div class="ccom">
         <div class="line"><span class="stitle">Comments / Difficulties</span></div>
